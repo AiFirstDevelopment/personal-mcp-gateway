@@ -1,0 +1,8 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.dev.vars
+.env
+*.local.json
+.gateway/
