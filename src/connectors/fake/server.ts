@@ -239,7 +239,7 @@ export class FakeGoogle {
       const cal = decodeURIComponent(m[1])
       if (method === 'GET') {
         const items = s.events.filter((e) => e.calendarId === cal).map(eventResource)
-        return send(res, 200, { kind: 'calendar#events', etag: '"list"', summary: cal, updated: '2026-12-01T00:00:00.000Z', timeZone: 'America/New_York', accessRole: 'owner', items })
+        return send(res, 200, { kind: 'calendar#events', etag: '"list"', summary: cal, updated: '2026-12-01T00:00:00.000Z', timeZone: 'America/New_York', accessRole: 'owner', defaultReminders: [{ method: 'popup', minutes: 10 }], nextSyncToken: 'sync-1', items })
       }
       if (method === 'POST') {
         const body = await readBody(req)

@@ -13,7 +13,7 @@ export const SCOPES = [
   'https://www.googleapis.com/auth/calendar.events',
   'https://www.googleapis.com/auth/drive',
 ]
-const ACCOUNT = 'google-refresh-token'
+export const ACCOUNT = 'google-refresh-token'
 
 export interface OAuthClient {
   clientId: string
