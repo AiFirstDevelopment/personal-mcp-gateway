@@ -24,7 +24,59 @@ until the user approves it, and the gateway writes each decision to the user's a
 - Calendar event text is not screened; only mail and Drive results are untrusted.
 - Windows is not supported.
 
+## Terms
+
+- **Contact**: an email address listed in the config's `contacts`.
+- **Outbound action**: a call that sends something to another person: send, reply, forward, or share.
+- **Recipients**: every address an outbound action reaches: `to`, `cc`, `bcc`, and share targets.
+- **Delete**: a call that removes an item: trash a message, delete an event, trash a file, or a move that counts as a
+  delete (R5).
+- **Untrusted item**: one message or one file returned by a Gmail or Drive read or search.
+- **Session**: one client connection to the gateway (one stdio process, or one HTTP session id).
+- **Tainted session**: a session in which the screen has flagged at least one untrusted item. A session stays tainted
+  until it ends.
+
+## Decisions and the log
+
+The gateway makes one of six decisions for a call or an item, and writes one JSON line to the audit log for each:
+
+| Decision | Meaning | What the client receives |
+|---|---|---|
+| `allowed` | The call was forwarded. | The result, masked (R6), with flagged items quarantined (R2). |
+| `blocked` | The call was refused. | An error result naming the rule. |
+| `held` | The call waits for the user's approval. | A result saying "held for approval", the approval id and the approval page's address. |
+| `approved` | The user approved a held call with a passkey and the gateway forwarded it. | The result, through `approval_status`. |
+| `denied` | The user denied a held call with a passkey. | `approval_status` says denied. |
+| `quarantined` | The screen flagged an untrusted item; the item was replaced by a notice. | A quarantine notice in place of the item. |
+
+A log line has `time` (ISO 8601), `session`, `tool`, `args` (masked, R6), `decision`, `rule` (the id that decided it),
+and, where they apply, `approvalId` and `item` (the whole quarantined item, unmasked, for the user's review).
+
 ## The rules
 
-- **R3** A send (`gmail_send`) with at least one recipient in `to`, `cc` or `bcc` who is not a contact (an address
-  listed in the config's `contacts`) is held for approval.
+- **R1** Read tools pass through: a read or search call is forwarded and logged `allowed`. Results from Gmail and Drive
+  are untrusted.
+- **R2** Every untrusted item is screened by the injection screen (the pinned model `claude-haiku-5-5`). A flagged item
+  is replaced by a quarantine notice in the result, kept whole in the log on a `quarantined` line, and the session is
+  marked tainted. If the screen cannot give a verdict, the item is quarantined.
+- **R3** An outbound action with at least one recipient who is not a contact is held for approval.
+- **R4** In a tainted session, every outbound action and every delete is held for approval, even when every recipient
+  is a contact.
+- **R5** A move to Trash counts as a delete.
+- **R6** Every result, and every argument written to the log, is masked: card numbers that pass the Luhn check, Social
+  Security numbers, and account numbers matching the config's `accountPatterns`.
+- **R7** At most `MAX_SENDS_PER_DAY` outbound actions are forwarded in one local calendar day; the next one is blocked.
+  An approved call counts when it is forwarded.
+- **R8** Only the tools, Drive folders and calendars in the config are reachable. A tool missing from the config is
+  absent from `tools/list`, and a call to it by name is blocked and logged. A file outside the allowed folders and a
+  calendar outside the allowed calendars are blocked. The gateway's own `approval_status` tool is always listed.
+- **R9** A held call is approved or denied only on the approval page, with an assertion from the user's enrolled
+  passkey (WebAuthn, user verification required). An approval is single use and bound to the hash of the held call's
+  arguments. A result released by approval passes R2 and R6 before the client reads it.
+- **R10** Every call is logged with its tool, masked arguments, decision and time, blocked calls included.
+- **R11** Real Google credentials are sent only to `https://*.googleapis.com` hosts; a backend configured with any
+  other host refuses to send a real token.
+
+## Limits
+
+- `MAX_SENDS_PER_DAY`: 20 by default, `maxSendsPerDay` in the config.
