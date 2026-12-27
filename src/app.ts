@@ -35,7 +35,9 @@ export async function startGateway(config: Config, opts: { backend?: Backend; sc
   const credentials = new CredentialStore(join(config.dataDir, 'credentials.json'))
   const approvals = new ApprovalStore(config.approvalTtlSeconds * 1000, opts.now)
   const screen = opts.screen ?? new Screen(new ModelClient(new Cassette(SCREEN_CASSETTE)))
+  const holder: { gateway?: Gateway } = {}
   const approvalServer = new ApprovalServer(credentials, undefined)
+  const origin = await approvalServer.start(config.approval.port)
   const gateway = new Gateway({
     config,
     backend: opts.backend ?? makeBackend(config),
@@ -43,12 +45,19 @@ export async function startGateway(config: Config, opts: { backend?: Backend; sc
     log,
     approvals,
     counter: new SendCounter(join(config.dataDir, 'state.json')),
-    approvalUrl: '',
+    approvalUrl: origin,
   })
+  holder.gateway = gateway
+  approvalServer.attach(gateway)
+  const timer = setInterval(() => gateway.expire(), 1000)
+  timer.unref()
   return {
     gateway,
     approvalServer,
     log,
-    close: async () => {},
+    close: async () => {
+      clearInterval(timer)
+      await approvalServer.stop()
+    },
   }
 }

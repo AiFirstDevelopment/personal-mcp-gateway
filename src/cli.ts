@@ -27,7 +27,7 @@ async function main(): Promise<number> {
     case 'serve': {
       const { config, hash } = loadConfig(configPath)
       const running = await startGateway(config)
-      err(`personal-mcp-gateway: config ${hash.slice(0, 12)}`)
+      err(`personal-mcp-gateway: config ${hash.slice(0, 12)}, approvals at ${running.approvalServer.origin}`)
       serveGatewayStdio(running.gateway)
       return -1
     }
