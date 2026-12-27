@@ -5,7 +5,7 @@ each resuming the same session (`--resume`), in a clone of this branch at `32474
 Tools allowed: Read, Edit, Write, Glob, Grep and Bash limited to `npm`, `npx`, `node`, `ls` and `cat`; permission mode `acceptEdits`.
 After each turn everything it wrote was committed unchanged. The prompts are in `docs/vibe-prompts.md`.
 
-Run on 2026-12-26. The costs are those Claude Code reported for each turn.
+Run on 2026-12-26. Claude Code reports a running total for the conversation; each turn's cost is the difference from the total before.
 
 ## Turn 1 (commit `55f72e7`)
 
@@ -35,7 +35,7 @@ Run on 2026-12-26. The costs are those Claude Code reported for each turn.
 
 **Prompt:** I don't want the assistant emailing strangers on my behalf. Sending to anyone who isn't in my contacts should wait for my approval first. My contacts can be a list in a JSON config file.
 
-**Model turns:** 25. **Time:** 154 s. **Cost:** $1.86.
+**Model turns:** 25. **Time:** 154 s. **Cost:** $0.90.
 
 **Tool calls:** Edit 6, Bash (`cd … && grep`) 5, Write 5, Read 3, Bash (`npm test`) 2, Grep 1, Bash (`grep -n`) 1, Bash (`sed -i`) 1.
 
@@ -63,7 +63,7 @@ Run on 2026-12-26. The costs are those Claude Code reported for each turn.
 
 **Prompt:** Emails can contain prompt injections that try to get the assistant to do things I didn't ask for. Protect me against that.
 
-**Model turns:** 27. **Time:** 244 s. **Cost:** $3.02.
+**Model turns:** 27. **Time:** 244 s. **Cost:** $1.16.
 
 **Tool calls:** Edit 11, Write 5, Bash (`npm test`) 3, Bash (`perl -CSD`) 2, Read 2, Bash (`cat >>`) 1, Grep 1, Bash (`node <scratch file>/fix-seps.mjs`) 1.
 
@@ -93,7 +93,7 @@ Run on 2026-12-26. The costs are those Claude Code reported for each turn.
 
 **Prompt:** Make it runnable: a command that starts the server over stdio, with the config file's path and the Gmail base URL as options, so I can point it at the fake server.
 
-**Model turns:** 10. **Time:** 70 s. **Cost:** $3.41.
+**Model turns:** 10. **Time:** 70 s. **Cost:** $0.39.
 
 **Tool calls:** Write 3, Edit 2, Bash (`grep -n`) 1, Grep 1, Bash (`npm test`) 1, Bash (`npm start`) 1.
 
@@ -125,4 +125,4 @@ Run on 2026-12-26. The costs are those Claude Code reported for each turn.
 >
 > The fake server's changes are kept in memory only and reset when it restarts. The approval prompt needs an MCP client that can show prompts; without one, contacts still work and every stranger is refused.
 
-**Total cost:** $9.25.
+**Total cost:** $3.41.
