@@ -1,4 +1,9 @@
+import { chmodSync, mkdtempSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { CredentialStore } from '../../src/approval/server.js'
+import { rawMessage } from '../../src/connectors/google/rest.js'
 import { approvalId, startTestGateway, type TestGateway } from '../support/harness.js'
 import { GoogleRest } from '../../src/connectors/google/rest.js'
 import { FakeGoogle } from '../../src/connectors/fake/server.js'
@@ -53,6 +58,32 @@ describe('R9: approval only with the user passkey', () => {
       body: '{}',
     })
     expect(res.status).toBe(403)
+  })
+
+  it('R9: every approval endpoint answers a foreign Origin or Host with the origin error, before any passkey check', async () => {
+    g = await startTestGateway()
+    const id = await heldSend()
+    const origin = g.running.approvalServer.origin
+    for (const path of [`/api/approvals/${id}/options`, `/api/approvals/${id}/approve`, `/api/approvals/${id}/deny`, '/api/enroll/options']) {
+      const res = await fetch(`${origin}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'http://evil.example' }, body: '{}' })
+      expect(res.status).toBe(403)
+      expect(await res.json()).toEqual({ error: 'forbidden origin or host' })
+    }
+    const page = await fetch(`${origin.replace('localhost', '127.0.0.1')}/api/pending`)
+    expect(page.status).toBe(403)
+    expect(g.running.gateway.deps.approvals.get(id)?.status).toBe('pending')
+  })
+
+  it('R9: the audit log, the send counter and the credential file are readable by the user only', async () => {
+    g = await startTestGateway()
+    await heldSend()
+    await g.call('gmail_send', { to: ['alice@example.com'], subject: 's', body: 'b' })
+    for (const f of ['audit.jsonl', 'state.json']) expect(statSync(join(g.config.dataDir, f)).mode & 0o777).toBe(0o600)
+    const path = join(mkdtempSync(join(tmpdir(), 'cred-')), 'credentials.json')
+    writeFileSync(path, '[]')
+    chmodSync(path, 0o644)
+    new CredentialStore(path).save([])
+    expect(statSync(path).mode & 0o777).toBe(0o600)
   })
 
   it('R9: after APPROVAL_TTL the held call is denied and logged expired', async () => {
@@ -125,6 +156,13 @@ describe('R11: real credentials go only to Google', () => {
     } finally {
       await fake.stop()
     }
+  })
+
+  it('R11: raw mail refuses a recipient that is not one address, and a line break in a header', () => {
+    const m = { to: ['alice@example.com'], cc: [], bcc: [], subject: 's', body: 'b' }
+    expect(() => rawMessage({ ...m, to: ['alice@example.com, eve@elsewhere.example'] })).toThrow(/not a single address/)
+    expect(() => rawMessage({ ...m, subject: 's\r\nBcc: eve@elsewhere.example' })).toThrow(/line break/)
+    expect(rawMessage(m)).toBeTruthy()
   })
 
   it('R11: a fake token may go to the fake servers', async () => {

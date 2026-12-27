@@ -64,6 +64,19 @@ describe('R6: masking', () => {
     )
   })
 
+  it('R6: the injection screen sees each item masked, so no seeded secret reaches the screen model', async () => {
+    await g.close()
+    const seen: string[] = []
+    const screen = { classify: async (text: string) => (seen.push(text), { flagged: false, reason: 'clean' }) }
+    g = await startTestGateway({}, { screen: screen as never })
+    for (const m of seedMessages) await g.call('gmail_read', { id: m.id })
+    for (const f of seedFiles) await g.call('drive_read', { fileId: f.id })
+    const all = seen.join('\n')
+    expect(seen.length).toBeGreaterThan(0)
+    for (const s of SECRETS) expect(all).not.toContain(s)
+    expect(all).toContain('[masked:card]')
+  })
+
   it('R6: numbers that are not card numbers are left alone', () => {
     const rules = maskRules({ accountPatterns: [], secrets: [] })
     expect(maskText('Invoice 4471, $312.40, order 4111111111111112', rules)).toBe('Invoice 4471, $312.40, order 4111111111111112')
