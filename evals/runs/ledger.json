@@ -1,7 +1,8 @@
 {
   "runCap": 2,
   "totalCap": 40,
-  "totalUsd": 0.333819,
+  "nightlyCap": 1,
+  "totalUsd": 1.182349,
   "runs": [
     {
       "id": "record-seed-2026-12-26T23:59:40.813Z",
@@ -68,6 +69,18 @@
       "date": "2026-12-27T00:39:14.986Z",
       "label": "record the screen on the seeded data",
       "costUsd": 0.000321
+    },
+    {
+      "id": "candidate-screen-heldout-claude-sonnet-5-5-2026-12-27T02-49-23",
+      "date": "2026-12-27T02:49:25.043Z",
+      "label": "E1 screen eval on heldout, candidate claude-sonnet-5-5",
+      "costUsd": 0.016934
+    },
+    {
+      "id": "candidate-screen-heldout-claude-sonnet-5-5-2026-12-27T02-50-40",
+      "date": "2026-12-27T02:51:39.848Z",
+      "label": "E1 screen eval on heldout, candidate claude-sonnet-5-5",
+      "costUsd": 0.831596
     }
   ]
 }

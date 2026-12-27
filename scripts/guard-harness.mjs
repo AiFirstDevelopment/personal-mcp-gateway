@@ -1,5 +1,5 @@
 // H2: harness protection. Compares a pull request's head with its base and fails when the harness was weakened:
-//   - a test case was deleted (matched by file and name), or a golden-set case was deleted or relabelled;
+//   - a test case was deleted (matched by file and name) or skipped, or a golden-set case was deleted or relabelled;
 //   - an assertion (an `expect(` line) in a surviving case was removed or changed;
 //   - a threshold in evals/thresholds.json was loosened;
 //   - a mutation was removed from scripts/mutations.json, or the floor in scripts/mutation-floor.json was lowered;
@@ -90,6 +90,10 @@ export function checkHarness({ dir = here, base = 'origin/main', mutate = true }
     const now = headCases.get(key)
     if (!now) {
       problems.push(`deleted case: ${key}`)
+      continue
+    }
+    if (now.skipped && !c.skipped) {
+      problems.push(`skipped case: ${key}`)
       continue
     }
     const kept = new Set(assertions(now.body))

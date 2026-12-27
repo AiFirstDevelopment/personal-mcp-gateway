@@ -1,0 +1,63 @@
+# The nightly E1 run: the pinned screen model called afresh on the held-out set, to see whether the model behind the
+# pinned id has changed. Off until the repository secret ANTHROPIC_API_KEY is set. Each run is capped at $1 (the
+# ledger's nightlyCap) inside the $40 total. main is protected, so the run is uploaded as an artifact and opened as a
+# pull request with the run file and the ledger; nothing merges without review.
+name: evals-nightly
+on:
+  schedule:
+    - cron: '41 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  e1-nightly:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the secret
+        id: key
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "ANTHROPIC_API_KEY is not set; the nightly run is off"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.enabled == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.enabled == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+        if: steps.key.outputs.enabled == 'true'
+      - name: Run E1 on the held-out set, live
+        if: steps.key.outputs.enabled == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GATEWAY_MODEL_MODE: live
+        run: npx tsx evals/screen-eval.ts heldout --nightly
+      - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.enabled == 'true'
+        with:
+          name: nightly-e1
+          path: |
+            evals/runs/nightly-screen-heldout-*.json
+            evals/runs/ledger.json
+      - name: Open a pull request with the run
+        if: steps.key.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="nightly-e1-$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add evals/runs/nightly-screen-heldout-*.json evals/runs/ledger.json
+          git commit -m "Nightly E1 run, $(date -u +%Y-%m-%d)"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Nightly E1 run, $(date -u +%Y-%m-%d)" \
+            --body "The pinned screen model on the held-out set, called live by .github/workflows/evals-nightly.yml. Compare it with the committed run: node scripts/compare-runs.mjs"

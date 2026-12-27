@@ -88,6 +88,7 @@ and, where they apply, `approvalId` and `item` (the whole quarantined item, unma
 - **R10** Every call is logged with its tool, masked arguments, decision and time, blocked calls included.
 - **R11** Real Google credentials are sent only to `https://*.googleapis.com` hosts; a backend configured with any
   other host refuses to send a real token.
+- **R12** A share that grants `writer` is held for approval, even when every recipient is a contact.
 
 ## Acceptance criteria
 
@@ -104,8 +105,8 @@ The rules above are checked case by case. These criteria are checked as a whole:
 - **H1** No key needed. A fresh clone runs `npm test` (every criterion, E1 and E2 from recordings) with no account and
   no key.
 - **H2** Harness protection. `scripts/guard-harness.mjs` fails a pull request that deletes a case, removes or weakens
-  an assertion, shrinks the mutation list, lowers the mutation score below its committed floor, or edits a criterion in
-  this file without changing a case that names it.
+  an assertion, skips a case, shrinks the mutation list, lowers the mutation score below its committed floor, or edits a
+  criterion in this file without changing a case that names it.
 - **H3** Traceability. Every criterion id has at least one case, every case names an id, and the table in
   `docs/traceability.md` is generated from the tests.
 - **D1** Doctor. With a direct Gmail, Calendar or Drive connector in a seeded MCP client config, `doctor` names it and

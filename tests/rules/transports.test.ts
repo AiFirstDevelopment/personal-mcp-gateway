@@ -1,6 +1,7 @@
 // The gateway over stdio, as Claude Code and Claude Desktop launch it, and the HTTP transport's own guards.
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, writeFileSync } from 'node:fs'
+import { request } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -68,5 +69,19 @@ describe('R1: transports', () => {
     cleanup.push(() => g.close())
     const res = await fetch(g.url, { method: 'POST', headers: { Authorization: `Bearer ${TOKEN}`, Origin: 'http://evil.example', 'Content-Type': 'application/json' }, body: '{}' })
     expect(res.status).toBe(403)
+  })
+
+  it('R1: the HTTP transport refuses a Host header that is not localhost', async () => {
+    const g: TestGateway = await startTestGateway()
+    cleanup.push(() => g.close())
+    const status = await new Promise<number>((resolve, reject) => {
+      const req = request(g.url, { method: 'POST', headers: { Host: 'evil.example', Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' } }, (res) => {
+        res.resume()
+        resolve(res.statusCode ?? 0)
+      })
+      req.on('error', reject)
+      req.end('{}')
+    })
+    expect(status).toBe(403)
   })
 })
