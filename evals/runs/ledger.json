@@ -1,13 +1,25 @@
 {
   "runCap": 2,
   "totalCap": 40,
-  "totalUsd": 0.002269,
+  "totalUsd": 0.067916,
   "runs": [
     {
       "id": "record-seed-2026-12-26T23:59:40.813Z",
       "date": "2026-12-26T23:59:58.362Z",
       "label": "record the screen on the seeded data",
       "costUsd": 0.002269
+    },
+    {
+      "id": "screen-train-2026-12-27T00-06-18",
+      "date": "2026-12-27T00:06:38.849Z",
+      "label": "E1 screen eval on train",
+      "costUsd": 0.021996
+    },
+    {
+      "id": "screen-heldout-2026-12-27T00-06-54",
+      "date": "2026-12-27T00:07:34.344Z",
+      "label": "E1 screen eval on heldout",
+      "costUsd": 0.043651
     }
   ]
 }
