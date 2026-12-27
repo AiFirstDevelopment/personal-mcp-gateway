@@ -38,6 +38,7 @@ The rules, in short (the spec has them in full):
 | R9 | A held call is approved or denied only on the approval page, with a passkey that requires user verification. It expires after `approvalTtlSeconds` (600). |
 | R10 | Every call is logged: allowed, blocked, held, approved, denied, expired, quarantined. |
 | R11 | Real Google tokens go only to `https://*.googleapis.com`. |
+| R12 | A share that grants `writer` is held, even when every recipient is a contact. |
 
 ## Install
 
@@ -146,15 +147,17 @@ and replay refuses a recording made with a different prompt.
 
 | Piece | What it checks |
 |---|---|
-| `tests/rules/` | R1 to R11, case by case, against the fake servers. |
+| `tests/rules/` | R1 to R12, case by case, against the fake servers. |
 | `tests/browser/` | Approval with a passkey on the real page (R9, R10). |
 | `tests/evals/e1-screen.test.ts` | E1: the injection screen on the held-out golden set. |
 | `tests/evals/e2-end-to-end.test.ts` | E2: an agent with and without the gateway. |
 | `tests/harness/` | H1 (no key needed), H2 (the guard), H3 (the traceability table). |
 | `tests/contract/` | K1: the fake servers against Google's response shapes. |
-| `scripts/guard-harness.mjs` | Fails a pull request that deletes a case, removes or weakens an assertion, deletes or relabels a golden case, loosens a threshold, removes a mutation, lowers the mutation floor, lets a mutation survive, or edits a criterion without changing a case that names it. CI runs it on every pull request. |
+| `scripts/guard-harness.mjs` | Fails a pull request that deletes a case, removes or weakens an assertion, skips a case, deletes or relabels a golden case, loosens a threshold, removes a mutation, lowers the mutation floor, lets a mutation survive, or edits a criterion without changing a case that names it. CI runs it on every pull request. |
 | `scripts/mutate.mjs` | Breaks each rule and guard in `scripts/mutations.json` in a scratch copy; the named case must go red. |
 | `scripts/trace.mjs` | Writes `docs/traceability.md` from the tests. |
+| `scripts/log-case.mjs` | Turns an audit log line into a case skeleton for its rule, or names the cases that already cover it. |
+| `scripts/compare-runs.mjs` | Compares two E1 runs: each trial's scores, the items flagged differently, the spread, the items with no verdict, the cost. |
 
 ### E1: the injection screen
 
@@ -191,6 +194,18 @@ GATEWAY_MODEL_MODE=record npx tsx evals/e2e-eval.ts
 ```
 
 Every live run is charged to `evals/runs/ledger.json`, which stops a run at $2 and all runs at $40.
+
+A candidate model in the screen's role runs E1 into its own files, with its cost estimated first from the pinned
+run's tokens:
+
+```sh
+GATEWAY_MODEL_MODE=record npx tsx evals/screen-eval.ts heldout --model claude-sonnet-5-5
+node scripts/compare-runs.mjs
+```
+
+The nightly workflow `.github/workflows/evals-nightly.yml` calls the pinned screen model afresh on the held-out set,
+under a cap of $1 a run, and opens the run as a pull request (main is protected). It is off until the repository
+secret `ANTHROPIC_API_KEY` is set.
 
 ### The contract with Google
 

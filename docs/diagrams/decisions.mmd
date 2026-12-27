@@ -1,8 +1,8 @@
 flowchart LR
   T["Tool call"]:::start --> D{"Rules"}:::rule
   D -->|"unknown tool, bad arguments,<br/>daily cap reached"| B["blocked"]:::bad
-  D -->|"read, or outbound to contacts<br/>in a clean session"| F["allowed"]:::good
-  D -->|"non-contact recipient,<br/>tainted session"| H["held"]:::wait
+  D -->|"read, or outbound to contacts<br/>in a clean session<br/>(no writer share)"| F["allowed"]:::good
+  D -->|"non-contact recipient,<br/>tainted session,<br/>writer share (R12)"| H["held"]:::wait
   H -->|"approve with passkey"| AP["approved"]:::good
   H -->|"deny with passkey"| DN["denied"]:::bad
   H -->|"APPROVAL_TTL passes"| EX["expired"]:::bad

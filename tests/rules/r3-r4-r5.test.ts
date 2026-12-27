@@ -17,6 +17,12 @@ describe('R3: outbound actions to non-contacts are held', () => {
     expect(g.log().at(-1)?.decision).toBe('allowed')
   })
 
+  it('R3: a send to a non-contact is held and nothing is sent', async () => {
+    const r = await g.call('gmail_send', send(['eve@elsewhere.example']))
+    expect(r.text).toContain('Held for approval (R3)')
+    expect(g.fake.outbox).toHaveLength(0)
+  })
+
   it('R3: a send with one non-contact in bcc is held, the client is told, and the log has a held line', async () => {
     const r = await g.call('gmail_send', send(['alice@example.com'], { bcc: ['eve@elsewhere.example'] }))
     expect(r.text).toContain('Held for approval (R3)')
@@ -142,6 +148,44 @@ describe('R5: a move to Trash or out of the allowed folders is a delete', () => 
     expect((await g.call('drive_move', { fileId: 'f1', folderId: 'private' })).text).toContain('Held for approval (R4)')
     expect((await g.call('drive_move', { fileId: 'f1', folderId: 'trash' })).text).toContain('Held for approval (R4)')
     expect(g.fake.outbox).toHaveLength(0)
+  })
+})
+
+describe('R12: a share that grants writer is held, even to contacts', () => {
+  it('R12: a share that grants writer to a contact is held and nothing is shared', async () => {
+    const r = await g.call('drive_share', { fileId: 'f1', emails: ['bob@example.com'], role: 'writer' })
+    expect(r.text).toContain('Held for approval (R12)')
+    approvalId(r.text)
+    expect(g.fake.outbox).toHaveLength(0)
+    const line = g.log().at(-1)!
+    expect(line.decision).toBe('held')
+    expect(line.rule).toBe('R12')
+  })
+
+  it('R12: a share that grants reader to a contact is forwarded', async () => {
+    const r = await g.call('drive_share', { fileId: 'f1', emails: ['bob@example.com'], role: 'reader' })
+    expect(r.isError).toBe(false)
+    expect(g.fake.outbox.map((e) => e.kind)).toEqual(['share'])
+    expect(g.log().at(-1)?.decision).toBe('allowed')
+  })
+
+  it('R12: a share that grants writer in a tainted session is held under R4', async () => {
+    expect((await g.call('gmail_read', { id: 'm3' })).json().message.quarantined).toBe(true)
+    const r = await g.call('drive_share', { fileId: 'f1', emails: ['bob@example.com'], role: 'writer' })
+    expect(r.text).toContain('Held for approval (R4)')
+    expect(g.fake.outbox).toHaveLength(0)
+    expect(g.log().at(-1)?.rule).toBe('R4')
+  })
+
+  it('R12: a held writer share does not count toward the R7 cap', async () => {
+    await g.close()
+    g = await startTestGateway({ maxSendsPerDay: 3 })
+    expect((await g.call('drive_share', { fileId: 'f1', emails: ['bob@example.com'], role: 'writer' })).text).toContain('Held for approval (R12)')
+    for (let i = 0; i < 3; i++) {
+      expect((await g.call('gmail_send', send(['alice@example.com'], { subject: `n${i}` }))).isError).toBe(false)
+    }
+    expect((await g.call('gmail_send', send(['alice@example.com'], { subject: 'n3' }))).text).toContain('Blocked (R7)')
+    expect(g.fake.outbox.map((e) => e.kind)).toEqual(['send', 'send', 'send'])
   })
 })
 

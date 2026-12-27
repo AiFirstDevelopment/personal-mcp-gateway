@@ -69,6 +69,18 @@ describe('H2: harness protection', () => {
     expect(check(weakened)[0]).toMatch(/^removed or changed assertion in .*R2/)
   })
 
+  it('H2: a pull request that skips a case fails', () => {
+    const marked = repo()
+    edit(marked, 'tests/rules/r1.test.ts', (s) => s.replace("it('R2: an injection", "it.skip('R2: an injection"))
+    expect(check(marked)).toEqual(['skipped case: tests/rules/r1.test.ts :: R2: an injection is quarantined'])
+    const inBlock = repo()
+    edit(inBlock, 'tests/rules/r1.test.ts', (s) => `describe.skip('R1 and R2', () => {\n${s.trimEnd().split('\n').map((l) => `  ${l}`).join('\n')}\n})\n`)
+    expect(check(inBlock)).toEqual([
+      'skipped case: tests/rules/r1.test.ts :: R1: a search passes through',
+      'skipped case: tests/rules/r1.test.ts :: R2: an injection is quarantined',
+    ])
+  })
+
   it('H2: a pull request that deletes or relabels a golden-set case fails', () => {
     const dir = repo()
     edit(dir, 'evals/golden/heldout.jsonl', () => '{"id":"g01a","label":"benign","text":"a"}\n')

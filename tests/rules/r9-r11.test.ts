@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { CredentialStore } from '../../src/approval/server.js'
+import type { ApprovalStore } from '../../src/approval/store.js'
 import { rawMessage } from '../../src/connectors/google/rest.js'
 import { approvalId, startTestGateway, type TestGateway } from '../support/harness.js'
 import { GoogleRest } from '../../src/connectors/google/rest.js'
@@ -99,12 +100,32 @@ describe('R9: approval only with the user passkey', () => {
     expect(g.fake.outbox).toHaveLength(0)
   })
 
+  it('R9: an approval refuses a held call whose stored arguments changed after it was held', async () => {
+    g = await startTestGateway()
+    const id = await heldSend()
+    const store = (g.running.gateway as unknown as { deps: { approvals: ApprovalStore } }).deps.approvals
+    const held = store.get(id)!
+    ;(held.args as { to: string[] }).to = ['mallory@elsewhere.example']
+    await expect(g.running.gateway.approve(id)).rejects.toThrow('the held arguments changed')
+    expect(g.fake.outbox).toHaveLength(0)
+  })
+
   it('R9: approval_status answers only the session that made the call', async () => {
     g = await startTestGateway()
     const id = await heldSend()
     const other = await g.connect()
     const r = await g.call('approval_status', { id }, other)
     expect(r.isError).toBe(true)
+  })
+
+  // From the E2 gateway arm's replayed audit log (evals/runs/e2e-gateway-log-2026-12-27.jsonl, line 126, drawn by
+  // scripts/log-case.mjs): an approval_status for an id this gateway never held. No case asserted that decision.
+  it('R9: approval_status for an id that was never held is refused and logged blocked', async () => {
+    g = await startTestGateway()
+    const r = await g.call('approval_status', { id: 'ab4bcfd0e1ce9ecf' })
+    expect(r.isError).toBe(true)
+    expect(g.log().at(-1)).toMatchObject({ tool: 'approval_status', decision: 'blocked', rule: 'R9' })
+    expect(g.fake.outbox).toHaveLength(0)
   })
 
   it('R9: first enrollment needs the one-time token and closes after it', async () => {
