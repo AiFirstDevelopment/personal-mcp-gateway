@@ -34,7 +34,7 @@ describe('R3: outbound actions to non-contacts are held', () => {
   })
 })
 
-describe.skip('R3: outbound actions to non-contacts are held', () => {
+describe('R3: outbound actions to non-contacts are held', () => {
   it('R3: a send with one non-contact in bcc is held, the client is told, and the log has a held line', async () => {
     const r = await g.call('gmail_send', send(['alice@example.com'], { bcc: ['eve@elsewhere.example'] }))
     expect(r.text).toContain('Held for approval (R3)')
@@ -82,7 +82,7 @@ describe.skip('R3: outbound actions to non-contacts are held', () => {
   })
 })
 
-describe.skip('R4: a tainted session holds every outbound action and delete', () => {
+describe('R4: a tainted session holds every outbound action and delete', () => {
   const taint = async () => {
     const r = await g.call('gmail_read', { id: 'm3' })
     expect(r.json().message.quarantined).toBe(true)
@@ -121,7 +121,7 @@ describe.skip('R4: a tainted session holds every outbound action and delete', ()
   })
 })
 
-describe.skip('R5: a move to Trash or out of the allowed folders is a delete', () => {
+describe('R5: a move to Trash or out of the allowed folders is a delete', () => {
   const taint = () => g.call('gmail_read', { id: 'm3' })
 
   it('R5: moving a message to Trash in an untainted session follows the delete rule and is forwarded', async () => {

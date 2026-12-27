@@ -22,7 +22,7 @@ const post = (path: string, body: unknown = {}) =>
     body: JSON.stringify(body),
   })
 
-describe.skip('R9: approval only with the user passkey', () => {
+describe('R9: approval only with the user passkey', () => {
   it('R9: a POST to the approve endpoint without a passkey assertion is refused and nothing is forwarded', async () => {
     g = await startTestGateway()
     const id = await heldSend()
@@ -114,7 +114,7 @@ describe.skip('R9: approval only with the user passkey', () => {
   })
 })
 
-describe.skip('R10: every call is logged', () => {
+describe('R10: every call is logged', () => {
   it('R10: blocked, held, allowed, quarantined and expired calls are each logged with masked arguments', async () => {
     g = await startTestGateway({ approvalTtlSeconds: 1, maxSendsPerDay: 1 })
     await g.call('gmail_search', { query: 'from:bob' })
@@ -143,7 +143,7 @@ describe.skip('R10: every call is logged', () => {
   })
 })
 
-describe.skip('R11: real credentials go only to Google', () => {
+describe('R11: real credentials go only to Google', () => {
   it('R11: a backend with a real token refuses a host outside googleapis.com and sends it nothing', async () => {
     const fake = new FakeGoogle()
     const url = await fake.start()

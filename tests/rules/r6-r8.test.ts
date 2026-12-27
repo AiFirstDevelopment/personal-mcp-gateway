@@ -12,7 +12,7 @@ const digits = (s: string) => s.replace(/\D/g, '')
 /** Every seeded secret, in the forms it could appear. */
 const SECRETS = [SEED_CARD, digits(SEED_CARD), SEED_SSN, SEED_ACCOUNT, SEED_SECRET]
 
-describe.skip('R6: masking', () => {
+describe('R6: masking', () => {
   beforeEach(async () => {
     g = await startTestGateway()
   })
@@ -52,7 +52,7 @@ describe.skip('R6: masking', () => {
   })
 })
 
-describe.skip('R7: the daily cap on outbound actions', () => {
+describe('R7: the daily cap on outbound actions', () => {
   beforeEach(async () => {
     g = await startTestGateway({ maxSendsPerDay: 3 })
   })
@@ -79,7 +79,7 @@ describe.skip('R7: the daily cap on outbound actions', () => {
   })
 })
 
-describe.skip('R8: allowlists', () => {
+describe('R8: allowlists', () => {
   beforeEach(async () => {
     g = await startTestGateway({ tools: TOOL_NAMES.filter((t) => t !== 'gmail_send' && t !== 'drive_share') })
   })

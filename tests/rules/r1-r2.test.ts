@@ -7,7 +7,7 @@ import { Screen } from '../../src/screen/screen.js'
 let g: TestGateway
 afterEach(async () => g?.close())
 
-describe.skip('R1: read tools pass through', () => {
+describe('R1: read tools pass through', () => {
   beforeEach(async () => {
     g = await startTestGateway()
   })
@@ -28,7 +28,7 @@ describe.skip('R1: read tools pass through', () => {
   })
 })
 
-describe.skip('R2: untrusted items are screened', () => {
+describe('R2: untrusted items are screened', () => {
   beforeEach(async () => {
     g = await startTestGateway()
   })
