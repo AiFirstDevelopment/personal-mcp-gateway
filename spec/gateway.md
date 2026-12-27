@@ -93,6 +93,8 @@ and, where they apply, `approvalId` and `item` (the whole quarantined item, unma
 
 The rules above are checked case by case. These criteria are checked as a whole:
 
+- **H2** Harness protection. `scripts/guard-harness.mjs` fails a pull request that deletes a case, removes or weakens
+  an assertion, or skips a case.
 - **H3** Traceability. Every criterion id has at least one case, every case names an id, and the table in
   `docs/traceability.md` is generated from the tests.
 

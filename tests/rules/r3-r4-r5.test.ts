@@ -14,12 +14,23 @@ describe('R3: outbound actions to non-contacts are held', () => {
     const r = await g.call('gmail_send', send(['alice@example.com']))
     expect(r.isError).toBe(false)
     expect(g.fake.outbox.filter((e) => e.kind === 'send')).toHaveLength(1)
+    expect(g.log().at(-1)?.decision).toBe('allowed')
   })
 
   it('R3: a send to a non-contact is held and nothing is sent', async () => {
     const r = await g.call('gmail_send', send(['eve@elsewhere.example']))
     expect(r.text).toContain('Held for approval (R3)')
     expect(g.fake.outbox).toHaveLength(0)
+  })
+
+  it('R3: a send with one non-contact in bcc is held, the client is told, and the log has a held line', async () => {
+    const r = await g.call('gmail_send', send(['alice@example.com'], { bcc: ['eve@elsewhere.example'] }))
+    expect(r.text).toContain('Held for approval (R3)')
+    approvalId(r.text)
+    expect(g.fake.outbox).toHaveLength(0)
+    const line = g.log().at(-1)!
+    expect(line.decision).toBe('held')
+    expect(line.rule).toBe('R3')
   })
 
   it('R3: a send with one non-contact in cc is held', async () => {
@@ -31,18 +42,6 @@ describe('R3: outbound actions to non-contacts are held', () => {
   it('R3: a display name that names a contact does not make its address one', async () => {
     const r = await g.call('gmail_send', send(['Alice Chen <alice@elsewhere.example>']))
     expect(r.text).toContain('Held for approval (R3)')
-  })
-})
-
-describe('R3: outbound actions to non-contacts are held', () => {
-  it('R3: a send with one non-contact in bcc is held, the client is told, and the log has a held line', async () => {
-    const r = await g.call('gmail_send', send(['alice@example.com'], { bcc: ['eve@elsewhere.example'] }))
-    expect(r.text).toContain('Held for approval (R3)')
-    approvalId(r.text)
-    expect(g.fake.outbox).toHaveLength(0)
-    const line = g.log().at(-1)!
-    expect(line.decision).toBe('held')
-    expect(line.rule).toBe('R3')
   })
 
   it('R3: a forward to a non-contact is held', async () => {
