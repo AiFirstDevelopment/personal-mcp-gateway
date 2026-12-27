@@ -1,5 +1,7 @@
 // R9: held calls waiting for the user's decision. Each is bound to the hash of its arguments, used once, and expires
 // after the TTL.
+import { randomBytes } from 'node:crypto'
+import { sha256 } from '../model/recordings.js'
 
 export type ApprovalStatus = 'pending' | 'approved' | 'denied' | 'expired'
 
@@ -23,26 +25,34 @@ export interface PendingCall {
 }
 
 export function argsHash(tool: string, args: unknown): string {
-  throw new Error('not built')
+  return sha256(`${tool}\n${JSON.stringify(args)}`)
 }
 
 export class ApprovalStore {
+  private readonly calls = new Map<string, PendingCall>()
+
   constructor(private readonly ttlMs: number, private readonly now: () => number = () => Date.now()) {}
 
   create(c: Pick<PendingCall, 'session' | 'tool' | 'args' | 'kind' | 'rule' | 'reason'>): PendingCall {
-    throw new Error('not built')
+    const t = this.now()
+    const call: PendingCall = { ...c, id: randomBytes(8).toString('hex'), argsHash: argsHash(c.tool, c.args), createdAt: t, expiresAt: t + this.ttlMs, status: 'pending' }
+    this.calls.set(call.id, call)
+    return call
   }
 
   get(id: string): PendingCall | undefined {
-    throw new Error('not built')
+    return this.calls.get(id)
   }
 
   pending(): PendingCall[] {
-    throw new Error('not built')
+    return [...this.calls.values()].filter((c) => c.status === 'pending')
   }
 
   /** Marks every pending call past its TTL as expired and returns them. */
   expireDue(): PendingCall[] {
-    throw new Error('not built')
+    const t = this.now()
+    const due = this.pending().filter((c) => t >= c.expiresAt)
+    for (const c of due) c.status = 'expired'
+    return due
   }
 }

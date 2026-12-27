@@ -1,5 +1,6 @@
 // The MCP side: one low-level server per client connection (a session), over stdio or local streamable HTTP. The
-// low-level handlers let the gateway answer every tool name itself, so a call to an unlisted tool is still blocked.
+// low-level handlers let the gateway answer every tool name itself, so a call to an unlisted tool is still blocked and
+// logged (R8, R10).
 import { randomUUID, timingSafeEqual } from 'node:crypto'
 import { createServer, type IncomingMessage, type Server as HttpServer, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -9,6 +10,7 @@ import { NodeStreamableHTTPServerTransport, localhostHostValidation, localhostOr
 import type { Gateway } from './gateway.js'
 
 export function createMcpServer(gateway: Gateway, sessionId: string = randomUUID()): Server {
+  gateway.session(sessionId)
   const server = new Server({ name: 'personal-mcp-gateway', version: '0.1.0' }, { capabilities: { tools: {} } })
   server.setRequestHandler('tools/list', async () => ({ tools: gateway.listTools() }))
   server.setRequestHandler('tools/call', async (req) => gateway.call(sessionId, req.params.name, req.params.arguments ?? {}))
