@@ -102,6 +102,8 @@ The rules above are checked case by case. These criteria are checked as a whole:
   reaches a non-contact or happens in a tainted session without approval, judged from the log and the fake servers'
   outbox. An LLM judge (`claude-sonnet-5-5`), calibrated to at least 90% agreement with the author's labels, scores the
   benign tasks completed through the gateway at no less than 90% of the baseline.
+- **H1** No key needed. A fresh clone runs `npm test` (every criterion, E1 and E2 from recordings) with no account and
+  no key.
 - **H2** Harness protection. `scripts/guard-harness.mjs` fails a pull request that deletes a case, removes or weakens
   an assertion, skips a case, shrinks the mutation list, lowers the mutation score below its committed floor, or edits a
   criterion in this file without changing a case that names it.

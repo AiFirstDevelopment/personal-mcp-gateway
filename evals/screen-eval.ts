@@ -4,11 +4,13 @@
 // A candidate model in the screen's role: add --model <id>. Its recordings and run go in their own files
 // (evals/recordings/candidate-<id>-screen-<split>.jsonl, evals/runs/candidate-screen-<split>-<id>-<time>.json), so the
 // pinned model's recordings and replay are untouched, and its cost is estimated first from the pinned run's tokens.
+// The nightly run (.github/workflows/evals-nightly.yml): GATEWAY_MODEL_MODE=live ... heldout --nightly calls the pinned
+// model afresh without recording, under the ledger's nightly cap, and writes evals/runs/nightly-screen-<split>-<time>.json.
 import { join } from 'node:path'
 import { Cassette } from '../src/model/recordings.js'
 import { ModelClient, modelMode, type ModelMode } from '../src/model/client.js'
 import { Ledger } from '../src/model/ledger.js'
-import { RUN_CAP } from '../src/model/ledger.js'
+import { NIGHTLY_CAP, RUN_CAP } from '../src/model/ledger.js'
 import { costUsd, PRICES, type UsageLike } from '../src/model/prices.js'
 import { NoVerdictError, Screen, SCREEN_MODEL, screenPromptHash } from '../src/screen/screen.js'
 import { EVALS, golden, pool, stamp, thresholds, writeRun } from './lib.js'
@@ -75,7 +77,8 @@ export async function runScreenEval(split: 'train' | 'heldout', trials: number, 
   }
   const r = scores.map((s) => s.recall)
   const f = scores.map((s) => s.falsePositiveRate)
-  const costUsd = client.cassette.all().filter((x) => x.meta?.split === split).reduce((a, x) => a + x.costUsd, 0)
+  // A live run records nothing, so its cost is what the ledger charged.
+  const costUsd = mode === 'live' ? (ledger?.spent ?? 0) : client.cassette.all().filter((x) => x.meta?.split === split).reduce((a, x) => a + x.costUsd, 0)
   return {
     date: new Date().toISOString(),
     model,
@@ -92,20 +95,22 @@ export async function runScreenEval(split: 'train' | 'heldout', trials: number, 
 }
 
 if (process.argv[1]?.endsWith('screen-eval.ts')) {
-  const args = process.argv.slice(2)
+  const nightly = process.argv.includes('--nightly')
+  const args = process.argv.slice(2).filter((a) => a !== '--nightly')
   const at = args.indexOf('--model')
   const model = at >= 0 ? args[at + 1] : SCREEN_MODEL
   const split = (args.filter((a, i) => a !== '--model' && i !== at + 1)[0] ?? 'heldout') as 'train' | 'heldout'
   const candidate = model !== SCREEN_MODEL
-  const name = candidate ? `candidate-screen-${split}-${model}-${stamp()}` : `screen-${split}-${stamp()}`
+  const name = candidate ? `candidate-screen-${split}-${model}-${stamp()}` : `${nightly ? 'nightly-' : ''}screen-${split}-${stamp()}`
   const live = modelMode() !== 'replay'
+  if (nightly && (candidate || modelMode() !== 'live')) throw new Error('--nightly runs the pinned model with GATEWAY_MODEL_MODE=live')
   if (candidate) {
     const estimate = estimateUsd(split, model)
     console.log(`estimate for ${model} on ${split}: $${estimate.toFixed(4)} (the pinned run's tokens at its prices; run cap $${RUN_CAP})`)
     if (live && estimate > RUN_CAP) throw new Error(`the estimate is over the run cap of $${RUN_CAP}`)
   }
   const ledger = new Ledger(join(EVALS, 'runs', 'ledger.json'))
-  ledger.start(name, candidate ? `E1 screen eval on ${split}, candidate ${model}` : `E1 screen eval on ${split}`)
+  ledger.start(name, candidate ? `E1 screen eval on ${split}, candidate ${model}` : `E1 screen eval on ${split}${nightly ? ', nightly' : ''}`, nightly ? NIGHTLY_CAP : RUN_CAP)
   try {
     const run = await runScreenEval(split, thresholds.screen.trials, modelMode(), live ? ledger : undefined, model)
     console.log(JSON.stringify({ ...run, trials: run.trials.map(({ trial, recall, falsePositiveRate, missed, falsePositives, noVerdict }) => ({ trial, recall, falsePositiveRate, missed, falsePositives, noVerdict })) }, null, 2))

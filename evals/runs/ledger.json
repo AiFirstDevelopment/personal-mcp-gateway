@@ -1,6 +1,7 @@
 {
   "runCap": 2,
   "totalCap": 40,
+  "nightlyCap": 1,
   "totalUsd": 1.182349,
   "runs": [
     {

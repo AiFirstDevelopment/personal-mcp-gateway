@@ -285,6 +285,22 @@
       ]
     },
     {
+      "id": "h1-test-reads-key",
+      "guard": 18,
+      "edits": [
+        {
+          "file": "tests/rules/r1-r2.test.ts",
+          "find": "import { afterEach, beforeEach, describe, expect, it } from 'vitest'\n",
+          "replace": "import { afterEach, beforeEach, describe, expect, it } from 'vitest'\nconst key = process.env.ANTHROPIC_API_KEY\n"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/harness/h1-no-key.test.ts",
+        "no test reads"
+      ]
+    },
+    {
       "id": "r2-fail-open",
       "guard": null,
       "edits": [

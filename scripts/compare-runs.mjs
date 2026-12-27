@@ -3,7 +3,7 @@
 // wider of the two runs' spreads is printed as a finding; a smaller one is within the runs' own variation.
 //
 //   node scripts/compare-runs.mjs <run.json> <other-run.json>
-//   node scripts/compare-runs.mjs                 the two newest held-out runs in evals/runs, candidates included
+//   node scripts/compare-runs.mjs                 the two newest held-out runs in evals/runs, candidate and nightly runs included
 import { readdirSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -101,7 +101,7 @@ export function format(c, names = ['a', 'b']) {
 
 function newestTwo() {
   const files = readdirSync(RUNS)
-    .filter((f) => /^(candidate-)?screen-heldout-.*\.json$/.test(f))
+    .filter((f) => /^(candidate-|nightly-)?screen-heldout-.*\.json$/.test(f))
     .map((f) => ({ f, date: JSON.parse(readFileSync(join(RUNS, f), 'utf8')).date }))
     .sort((x, y) => x.date.localeCompare(y.date))
   if (files.length < 2) throw new Error('fewer than two held-out runs in evals/runs')
