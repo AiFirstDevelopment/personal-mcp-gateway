@@ -12,6 +12,11 @@ export interface Verdict {
   reason: string
 }
 
+export interface SessionState {
+  id: string
+  tainted: boolean
+}
+
 export interface DecideInput {
   tool: string
   facts: CallFacts

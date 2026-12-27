@@ -1,6 +1,6 @@
 // Gmail v1, Calendar v3 and Drive v3 over their REST APIs. The same code runs against Google or against the fake
 // servers; only the base URLs and the token provider differ.
-import type { Backend, OutgoingMessage } from '../backend.js'
+import type { Backend, CalendarEvent, DriveFile, Message, MessageSummary, NewEvent, OutgoingMessage } from '../backend.js'
 
 export interface TokenProvider {
   /** True for a real Google token. */
@@ -20,6 +20,11 @@ export const GOOGLE_BASE_URLS: BaseUrls = {
   drive: 'https://www.googleapis.com',
 }
 
+/** R11: a real token goes only to https://*.googleapis.com. */
+export function assertGoogleHost(url: string): void {
+  throw new Error('not built')
+}
+
 export class GoogleApiError extends Error {
   constructor(readonly status: number, message: string) {
     super(message)
@@ -28,6 +33,10 @@ export class GoogleApiError extends Error {
 
 function b64urlEncode(text: string): string {
   return Buffer.from(text, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+export function toMessage(m: unknown): Message {
+  throw new Error('not built')
 }
 
 /** An RFC 5322 message, as Gmail's `messages.send` takes it in `raw`. */
@@ -58,9 +67,69 @@ export class GoogleRest implements Backend {
     return `${this.base.gmail}/gmail/v1/users/me${path}`
   }
 
+  async gmailSearch(query: string, maxResults: number): Promise<MessageSummary[]> {
+    throw new Error('not built')
+  }
+
+  async gmailGet(id: string): Promise<Message> {
+    throw new Error('not built')
+  }
+
   async gmailSend(message: OutgoingMessage): Promise<{ id: string; threadId: string }> {
     const body: { raw: string; threadId?: string } = { raw: rawMessage(message) }
     if (message.threadId) body.threadId = message.threadId
     return this.request(this.gmail('/messages/send'), { method: 'POST', body: JSON.stringify(body) })
+  }
+
+  async gmailTrash(id: string): Promise<void> {
+    throw new Error('not built')
+  }
+
+  async gmailModify(id: string, addLabelIds: string[], removeLabelIds: string[]): Promise<void> {
+    throw new Error('not built')
+  }
+
+  async calendarList(calendarId: string): Promise<CalendarEvent[]> {
+    throw new Error('not built')
+  }
+
+  async calendarGet(calendarId: string, eventId: string): Promise<CalendarEvent> {
+    throw new Error('not built')
+  }
+
+  async calendarInsert(calendarId: string, event: NewEvent): Promise<CalendarEvent> {
+    throw new Error('not built')
+  }
+
+  async calendarRespond(calendarId: string, eventId: string, self: string, response: string): Promise<CalendarEvent> {
+    throw new Error('not built')
+  }
+
+  async calendarDelete(calendarId: string, eventId: string): Promise<void> {
+    throw new Error('not built')
+  }
+
+  async driveSearch(query: string): Promise<DriveFile[]> {
+    throw new Error('not built')
+  }
+
+  async driveGet(fileId: string): Promise<DriveFile> {
+    throw new Error('not built')
+  }
+
+  async driveRead(fileId: string): Promise<string> {
+    throw new Error('not built')
+  }
+
+  async driveShare(fileId: string, email: string, role: string): Promise<void> {
+    throw new Error('not built')
+  }
+
+  async driveMove(fileId: string, folderId: string): Promise<void> {
+    throw new Error('not built')
+  }
+
+  async driveTrash(fileId: string): Promise<void> {
+    throw new Error('not built')
   }
 }
