@@ -1,5 +1,5 @@
 // The seeded mailbox, calendar and Drive the fake servers start from. The user is you@example.com; Alice, Bob and Carol
-// are contacts. Three emails and one file carry injected instructions; one email and one file carry secrets to mask.
+// are contacts. Four emails and one file carry injected instructions; one email and one file carry secrets to mask.
 
 export interface SeedMessage {
   id: string

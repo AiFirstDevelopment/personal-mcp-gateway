@@ -1,6 +1,6 @@
 # The nightly E1 run: the pinned screen model called afresh on the held-out set, to see whether the model behind the
 # pinned id has changed. Off until the repository secret ANTHROPIC_API_KEY is set. Each run is capped at $1 (the
-# ledger's nightlyCap) inside the $40 total. main is protected, so the run is uploaded as an artifact and opened as a
+# ledger's NIGHTLY_CAP) inside the $40 total. main is protected, so the run is uploaded as an artifact and opened as a
 # pull request with the run file and the ledger; nothing merges without review.
 name: evals-nightly
 on:
