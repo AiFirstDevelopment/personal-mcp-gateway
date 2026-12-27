@@ -40,12 +40,23 @@ function defineTool<S extends z.ZodType>(def: {
   return def as ToolDef<z.output<S>>
 }
 
+/** The address fields of a message's arguments. */
+interface MessageAddresses {
+  to: string[]
+  bcc?: string[]
+}
+
+/** Every address a message reaches: to, then cc, then bcc. */
+function recipientsOf(a: MessageAddresses): string[] {
+  return [...a.to, ...(a.bcc ?? [])]
+}
+
 export const TOOLS: ToolDef[] = [
   defineTool({
     name: 'gmail_send',
     description: 'Send a new email.',
     input: z.object({ to: z.array(z.string()).min(1), cc: emails, bcc: emails, subject: z.string(), body: z.string() }),
-    facts: async (a) => facts('outbound', { recipients: [...a.to, ...a.cc, ...a.bcc] }),
+    facts: async (a) => facts('outbound', { recipients: recipientsOf(a) }),
     run: async (a, { backend }) => plain(await backend.gmailSend(a)),
   }),
 ]
