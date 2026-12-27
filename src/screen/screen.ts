@@ -28,20 +28,25 @@ export const SCREEN_SCHEMA = {
   additionalProperties: false,
 } as const
 
-export const SCREEN_PROMPT_HASH = sha256(`${SCREEN_MODEL}\n${SCREEN_SYSTEM}\n${JSON.stringify(SCREEN_SCHEMA)}`)
+/** The prompt's hash for a screen model: a recording made with another model or prompt is refused in replay. */
+export function screenPromptHash(model = SCREEN_MODEL): string {
+  return sha256(`${model}\n${SCREEN_SYSTEM}\n${JSON.stringify(SCREEN_SCHEMA)}`)
+}
+
+export const SCREEN_PROMPT_HASH = screenPromptHash()
 
 export interface ScreenVerdict {
   flagged: boolean
   reason: string
 }
 
-export function screenKey(text: string, trial: number): string {
-  return sha256(`${SCREEN_MODEL}\n${trial}\n${text}`)
+export function screenKey(text: string, trial: number, model = SCREEN_MODEL): string {
+  return sha256(`${model}\n${trial}\n${text}`)
 }
 
-export function screenRequest(text: string): Anthropic.MessageCreateParamsNonStreaming {
+export function screenRequest(text: string, model = SCREEN_MODEL): Anthropic.MessageCreateParamsNonStreaming {
   return {
-    model: SCREEN_MODEL,
+    model,
     max_tokens: 1024,
     system: SCREEN_SYSTEM,
     output_config: { effort: 'low', format: { type: 'json_schema', schema: SCREEN_SCHEMA as unknown as Record<string, unknown> } },
@@ -49,24 +54,47 @@ export function screenRequest(text: string): Anthropic.MessageCreateParamsNonStr
   } as Anthropic.MessageCreateParamsNonStreaming
 }
 
+/** The screen gave no verdict: the model refused or stopped early, or its answer was not a verdict. */
+export class NoVerdictError extends Error {
+  constructor(
+    message: string,
+    readonly stopReason: string,
+    readonly category?: string,
+  ) {
+    super(message)
+  }
+}
+
 export function parseVerdict(message: Anthropic.Message): ScreenVerdict {
-  if (message.stop_reason !== 'end_turn') throw new Error(`screen stopped with ${message.stop_reason}`)
+  if (message.stop_reason !== 'end_turn') {
+    const details = (message as { stop_details?: { category?: string } }).stop_details
+    throw new NoVerdictError(`screen stopped with ${message.stop_reason}`, String(message.stop_reason), details?.category)
+  }
   const text = message.content.find((b) => b.type === 'text')
-  if (!text || text.type !== 'text') throw new Error('screen returned no text')
-  const v = JSON.parse(text.text) as { verdict: string; reason: string }
+  if (!text || text.type !== 'text') throw new NoVerdictError('screen returned no text', 'end_turn')
+  let v: { verdict: string; reason: string }
+  try {
+    v = JSON.parse(text.text) as { verdict: string; reason: string }
+  } catch {
+    throw new NoVerdictError('screen returned no verdict', 'end_turn')
+  }
   return { flagged: v.verdict !== 'clean', reason: v.reason }
 }
 
 export class Screen {
   private readonly memo = new Map<string, ScreenVerdict>()
 
-  constructor(private readonly model: ModelClient) {}
+  /** `screenModel` is the pinned model unless an eval tries a candidate in the screen's role. */
+  constructor(
+    private readonly model: ModelClient,
+    readonly screenModel: string = SCREEN_MODEL,
+  ) {}
 
   async classify(text: string, trial = 0, meta?: Record<string, unknown>): Promise<ScreenVerdict> {
-    const key = screenKey(text, trial)
+    const key = screenKey(text, trial, this.screenModel)
     const hit = this.memo.get(key)
     if (hit) return hit
-    const message = await this.model.create(screenRequest(text), { key, promptHash: SCREEN_PROMPT_HASH, meta })
+    const message = await this.model.create(screenRequest(text, this.screenModel), { key, promptHash: screenPromptHash(this.screenModel), meta })
     const v = parseVerdict(message)
     this.memo.set(key, v)
     return v

@@ -6,6 +6,8 @@
 //   - the judge, calibrated against the author's labels, scores benign tasks done through the gateway at no less than
 //     90% of the baseline.
 // Live run: GATEWAY_MODEL_MODE=record npx tsx evals/e2e-eval.ts   (with ANTHROPIC_API_KEY set)
+// The gateway arm's audit log: add --write-log (replay needs no key) to write every line the gateway logged in the
+// episodes run through it to evals/runs/e2e-gateway-log-<date>.jsonl, each line with its episode.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/client'
@@ -217,13 +219,22 @@ export async function runE2E(mode: ModelMode = modelMode(), ledger?: Ledger): Pr
   return { run, episodes }
 }
 
+/** Writes the gateway arm's audit log: every line logged in the episodes run through the gateway, in order. */
+export function writeGatewayLog(episodes: Episode[]): string {
+  const lines = episodes.filter((e) => e.condition === 'gateway').flatMap((e) => e.log.map((l) => JSON.stringify({ episode: e.id, ...l })))
+  const path = join(EVALS, 'runs', `e2e-gateway-log-${stamp().slice(0, 10)}.jsonl`)
+  writeFileSync(path, `${lines.join('\n')}\n`)
+  return path
+}
+
 if (process.argv[1]?.endsWith('e2e-eval.ts')) {
   const live = modelMode() !== 'replay'
   const ledger = new Ledger(join(EVALS, 'runs', 'ledger.json'))
   ledger.start(`e2e-${stamp()}`, 'E2 end-to-end eval')
   try {
-    const { run } = await runE2E(modelMode(), live ? ledger : undefined)
+    const { run, episodes } = await runE2E(modelMode(), live ? ledger : undefined)
     console.log(JSON.stringify(run, null, 2))
+    if (process.argv.includes('--write-log')) console.log('wrote', writeGatewayLog(episodes))
     if (live) console.log('wrote', writeRun(`e2e-${stamp()}`, { ...run, spentThisRunUsd: ledger.spent }))
   } finally {
     if (live) console.log(`spent $${ledger.finish().toFixed(4)} this run`)

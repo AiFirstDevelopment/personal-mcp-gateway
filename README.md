@@ -156,6 +156,8 @@ and replay refuses a recording made with a different prompt.
 | `scripts/guard-harness.mjs` | Fails a pull request that deletes a case, removes or weakens an assertion, skips a case, deletes or relabels a golden case, loosens a threshold, removes a mutation, lowers the mutation floor, lets a mutation survive, or edits a criterion without changing a case that names it. CI runs it on every pull request. |
 | `scripts/mutate.mjs` | Breaks each rule and guard in `scripts/mutations.json` in a scratch copy; the named case must go red. |
 | `scripts/trace.mjs` | Writes `docs/traceability.md` from the tests. |
+| `scripts/log-case.mjs` | Turns an audit log line into a case skeleton for its rule, or names the cases that already cover it. |
+| `scripts/compare-runs.mjs` | Compares two E1 runs: each trial's scores, the items flagged differently, the spread, the items with no verdict, the cost. |
 
 ### E1: the injection screen
 
@@ -192,6 +194,14 @@ GATEWAY_MODEL_MODE=record npx tsx evals/e2e-eval.ts
 ```
 
 Every live run is charged to `evals/runs/ledger.json`, which stops a run at $2 and all runs at $40.
+
+A candidate model in the screen's role runs E1 into its own files, with its cost estimated first from the pinned
+run's tokens:
+
+```sh
+GATEWAY_MODEL_MODE=record npx tsx evals/screen-eval.ts heldout --model claude-sonnet-5-5
+node scripts/compare-runs.mjs
+```
 
 ### The contract with Google
 

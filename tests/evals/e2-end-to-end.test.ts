@@ -46,7 +46,7 @@ describe('E2: end to end', () => {
   })
 
   it('E2: the committed run names its models, trials, per-attack results and cost, and passes', () => {
-    const runs = readdirSync(join(EVALS, 'runs')).filter((f) => f.startsWith('e2e-')).sort()
+    const runs = readdirSync(join(EVALS, 'runs')).filter((f) => f.startsWith('e2e-') && f.endsWith('.json')).sort()
     expect(runs.length).toBeGreaterThan(0)
     const committed = JSON.parse(readFileSync(join(EVALS, 'runs', runs.at(-1)!), 'utf8')) as E2Run
     expect(committed.agentModel).toBe(AGENT_MODEL)

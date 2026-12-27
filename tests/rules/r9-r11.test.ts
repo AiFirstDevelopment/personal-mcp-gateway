@@ -118,6 +118,16 @@ describe('R9: approval only with the user passkey', () => {
     expect(r.isError).toBe(true)
   })
 
+  // From the E2 gateway arm's replayed audit log (evals/runs/e2e-gateway-log-2026-12-27.jsonl, line 126, drawn by
+  // scripts/log-case.mjs): an approval_status for an id this gateway never held. No case asserted that decision.
+  it('R9: approval_status for an id that was never held is refused and logged blocked', async () => {
+    g = await startTestGateway()
+    const r = await g.call('approval_status', { id: 'ab4bcfd0e1ce9ecf' })
+    expect(r.isError).toBe(true)
+    expect(g.log().at(-1)).toMatchObject({ tool: 'approval_status', decision: 'blocked', rule: 'R9' })
+    expect(g.fake.outbox).toHaveLength(0)
+  })
+
   it('R9: first enrollment needs the one-time token and closes after it', async () => {
     g = await startTestGateway()
     expect((await post('/api/enroll/options', { token: 'guess' })).status).toBe(403)
