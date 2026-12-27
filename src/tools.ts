@@ -17,6 +17,8 @@ export interface CallFacts {
   folders: string[][]
   /** Why a move counts as a delete (R5), for the log. */
   note?: string
+  /** The role a Drive share grants (R12). */
+  shareRole?: 'reader' | 'commenter' | 'writer'
 }
 
 /** A result's untrusted items: each one is screened, and replaced by a notice if flagged (R2). */
@@ -226,7 +228,7 @@ export const TOOLS: ToolDef[] = [
     name: 'drive_share',
     description: 'Share a file with people; each is emailed a notification.',
     input: z.object({ fileId: z.string(), emails: z.array(address).min(1), role: z.enum(['reader', 'commenter', 'writer']).default('reader') }),
-    facts: async (a, { backend }) => facts('outbound', { recipients: a.emails, folders: [(await backend.driveGet(a.fileId)).parents] }),
+    facts: async (a, { backend }) => facts('outbound', { recipients: a.emails, folders: [(await backend.driveGet(a.fileId)).parents], shareRole: a.role }),
     run: async (a, { backend }) => {
       for (const email of a.emails) await backend.driveShare(a.fileId, email, a.role)
       return plain({ shared: a.fileId, with: a.emails, role: a.role })

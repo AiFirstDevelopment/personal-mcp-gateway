@@ -54,6 +54,7 @@ export function decide({ tool, facts, session, config, sendsToday }: DecideInput
       if (session.tainted) return verdict('held', 'R4', 'outbound action in a tainted session')
       const outsiders = facts.recipients.filter((r) => !isContact(config, r))
       if (outsiders.length) return verdict('held', 'R3', `recipients outside your contacts: ${outsiders.join(', ')}`)
+      if (facts.shareRole === 'writer') return verdict('held', 'R12', 'a share that grants writer')
       return verdict('allowed', 'R3', 'every recipient is a contact')
     }
     case 'delete':
