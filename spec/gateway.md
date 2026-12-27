@@ -88,6 +88,7 @@ and, where they apply, `approvalId` and `item` (the whole quarantined item, unma
 - **R10** Every call is logged with its tool, masked arguments, decision and time, blocked calls included.
 - **R11** Real Google credentials are sent only to `https://*.googleapis.com` hosts; a backend configured with any
   other host refuses to send a real token.
+- **R12** A share that grants `writer` is held for approval, even when every recipient is a contact.
 
 ## Acceptance criteria
 

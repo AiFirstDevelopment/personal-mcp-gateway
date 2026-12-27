@@ -38,6 +38,7 @@ The rules, in short (the spec has them in full):
 | R9 | A held call is approved or denied only on the approval page, with a passkey that requires user verification. It expires after `approvalTtlSeconds` (600). |
 | R10 | Every call is logged: allowed, blocked, held, approved, denied, expired, quarantined. |
 | R11 | Real Google tokens go only to `https://*.googleapis.com`. |
+| R12 | A share that grants `writer` is held, even when every recipient is a contact. |
 
 ## Install
 
