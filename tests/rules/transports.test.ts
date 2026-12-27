@@ -1,4 +1,5 @@
 // The gateway over stdio, as Claude Code and Claude Desktop launch it, and the HTTP transport's own guards.
+import { execFileSync } from 'node:child_process'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { request } from 'node:http'
 import { tmpdir } from 'node:os'
@@ -34,6 +35,24 @@ describe('R1: transports', () => {
     const log = new AuditLog(join(config.dataDir, 'audit.jsonl')).read()
     expect(log.map((l) => l.decision)).toEqual(['allowed', 'held'])
     expect(fake.outbox).toHaveLength(0)
+  })
+
+  it('R2: against Google with no model key, serve refuses to start rather than quarantine every item', () => {
+    const config = { ...testConfig('http://unused'), backend: { kind: 'google' } }
+    const path = join(mkdtempSync(join(tmpdir(), 'gateway-cfg-')), 'config.json')
+    writeFileSync(path, JSON.stringify(config))
+    const env = { ...process.env }
+    delete env.GATEWAY_MODEL_MODE
+    let status = 0
+    let stderr = ''
+    try {
+      execFileSync(process.execPath, ['--import', 'tsx', 'src/cli.ts', 'serve', '--config', path], { env, stdio: 'pipe' })
+    } catch (e) {
+      status = (e as { status: number }).status
+      stderr = String((e as { stderr: Buffer }).stderr)
+    }
+    expect(status).toBe(1)
+    expect(stderr).toContain('needs ANTHROPIC_API_KEY')
   })
 
   it('R1: the HTTP transport refuses a request without the bearer token', async () => {

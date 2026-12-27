@@ -359,6 +359,38 @@
       ]
     },
     {
+      "id": "d1-blind-doctor",
+      "guard": null,
+      "edits": [
+        {
+          "file": "src/doctor.ts",
+          "find": "const DIRECT = /gmail|google[-_ ]?calendar|gcal|google[-_ ]?drive|gdrive|googleapis\\.com|google[-_ ]?workspace|workspace-mcp/i",
+          "replace": "const DIRECT = /gmail/i"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/tools/doctor.test.ts",
+        "Calendar and Drive"
+      ]
+    },
+    {
+      "id": "k1-fake-drops-field",
+      "guard": 17,
+      "edits": [
+        {
+          "file": "src/connectors/fake/server.ts",
+          "find": "    historyId: '1000',\n",
+          "replace": ""
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/contract/contract.test.ts",
+        "doc-derived reference"
+      ]
+    },
+    {
       "id": "r9-no-origin-check",
       "guard": 7,
       "edits": [

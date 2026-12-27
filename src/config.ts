@@ -29,7 +29,10 @@ export const ConfigSchema = z.object({
   secrets: z.array(z.string()).default([]),
   /** Where the gateway keeps its log, state and passkey credentials. */
   dataDir: z.string(),
-  backend: z.discriminatedUnion('kind', [z.object({ kind: z.literal('fake'), baseUrl: z.string() })]),
+  backend: z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('fake'), baseUrl: z.string() }),
+    z.object({ kind: z.literal('google') }),
+  ]),
   http: z.object({ port: z.number().int(), token: z.string().min(32) }).optional(),
   approval: z.object({ port: z.number().int() }).default({ port: 8788 }),
 })

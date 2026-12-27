@@ -1,0 +1,14 @@
+flowchart LR
+  C["MCP client<br/>(Claude Code, Claude Desktop)"]:::client -->|"tool call"| G["Gateway:<br/>the rules"]:::gate
+  G -->|"allowed call"| A["Gmail, Calendar,<br/>Drive APIs"]:::api
+  A -->|"result"| S["Injection screen<br/>(claude-haiku-5-5)"]:::screen
+  S -->|"screened, masked result"| C
+  G -->|"held call"| P["Approval page<br/>on localhost"]:::approve
+  P -->|"passkey approves"| A
+  G -->|"every decision"| L["Audit log<br/>(JSONL)"]:::log
+  classDef client fill:#4a90d9,stroke:#1f4e8c,color:#fff
+  classDef gate fill:#e07b39,stroke:#8c4a1f,color:#fff
+  classDef api fill:#5cb85c,stroke:#2d6b2d,color:#fff
+  classDef screen fill:#9b59b6,stroke:#5b2c6f,color:#fff
+  classDef approve fill:#d9534f,stroke:#8c2420,color:#fff
+  classDef log fill:#777777,stroke:#333333,color:#fff

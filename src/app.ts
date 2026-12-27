@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url'
 import type { Config } from './config.js'
 import type { Backend } from './connectors/backend.js'
 import { GoogleRest, type BaseUrls } from './connectors/google/rest.js'
-import { FakeTokens } from './connectors/google/oauth.js'
+import { FakeTokens, GoogleTokens } from './connectors/google/oauth.js'
+import { osKeychain } from './connectors/keychain.js'
 import { Gateway } from './gateway.js'
 import { Screen } from './screen/screen.js'
 import { ModelClient } from './model/client.js'
@@ -18,9 +19,15 @@ export const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url))
 export const SCREEN_CASSETTE = join(REPO_ROOT, 'evals', 'recordings', 'screen.jsonl')
 
 export function makeBackend(config: Config): Backend {
-  const u = config.backend.baseUrl
-  const base: BaseUrls = { gmail: u, calendar: u, drive: u }
-  return new GoogleRest(new FakeTokens(), base)
+  if (config.backend.kind === 'fake') {
+    const u = config.backend.baseUrl
+    const base: BaseUrls = { gmail: u, calendar: u, drive: u }
+    return new GoogleRest(new FakeTokens(), base)
+  }
+  const clientId = process.env.GOOGLE_CLIENT_ID
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET
+  if (!clientId || !clientSecret) throw new Error('GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are needed for the google backend')
+  return new GoogleRest(new GoogleTokens({ clientId, clientSecret }, osKeychain()))
 }
 
 export interface RunningGateway {

@@ -105,6 +105,10 @@ The rules above are checked case by case. These criteria are checked as a whole:
   an assertion, skips a case, shrinks the mutation list, or lowers the mutation score below its committed floor.
 - **H3** Traceability. Every criterion id has at least one case, every case names an id, and the table in
   `docs/traceability.md` is generated from the tests.
+- **D1** Doctor. With a direct Gmail, Calendar or Drive connector in a seeded MCP client config, `doctor` names it and
+  exits non-zero.
+- **K1** Contract. A nightly job runs the fake servers' contract tests against the real APIs on a test account, and a
+  field the fake lacks fails it.
 
 ## Limits
 

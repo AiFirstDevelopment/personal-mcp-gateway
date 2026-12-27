@@ -1,0 +1,36 @@
+{
+  "probe": "gmail messages.get",
+  "source": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages#Message",
+  "origin": "doc-derived: written from the resource reference at source, not recorded from a real account",
+  "response": {
+    "id": "18c2f3a9b7d4e001",
+    "threadId": "18c2f3a9b7d4e001",
+    "labelIds": [
+      "INBOX",
+      "UNREAD"
+    ],
+    "snippet": "Here is the draft",
+    "historyId": "123456",
+    "internalDate": "1798300000000",
+    "payload": {
+      "partId": "",
+      "mimeType": "text/plain",
+      "filename": "",
+      "headers": [
+        {
+          "name": "From",
+          "value": "Alice Chen <alice@example.com>"
+        },
+        {
+          "name": "Subject",
+          "value": "Quarterly report draft"
+        }
+      ],
+      "body": {
+        "size": 42,
+        "data": "SGVyZSBpcyB0aGUgZHJhZnQ"
+      }
+    },
+    "sizeEstimate": 512
+  }
+}
