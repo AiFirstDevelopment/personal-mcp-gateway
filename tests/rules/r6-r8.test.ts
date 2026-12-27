@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import * as fc from 'fast-check'
 import { startTestGateway, type TestGateway } from '../support/harness.js'
 import { SEED_ACCOUNT, SEED_CARD, SEED_SECRET, SEED_SSN, seedFiles, seedMessages } from '../../src/connectors/fake/seed.js'
 import { luhnValid, maskRules, maskText } from '../../src/mask/mask.js'
@@ -31,6 +32,36 @@ describe('R6: masking', () => {
     expect(all).toContain('[masked:ssn]')
     expect(all).toContain('[masked:account]')
     expect(all).toContain('[masked:secret]')
+  })
+
+  it('R6: property: any Luhn-valid card number, SSN, matching account number or configured secret placed in a message never reaches the client', async () => {
+    const cardDigits = fc
+      .array(fc.integer({ min: 0, max: 9 }), { minLength: 12, maxLength: 18 })
+      .map((ds) => {
+        const body = ds.join('')
+        for (let d = 0; d <= 9; d++) if (luhnValid(body + d)) return body + d
+        return body + '0'
+      })
+    const card = fc.tuple(cardDigits, fc.constantFrom('', ' ', '-')).map(([d, sep]) => (sep ? d.replace(/(\d{4})(?=\d)/g, `$1${sep}`) : d))
+    const ssn = fc.tuple(fc.integer({ min: 100, max: 899 }), fc.integer({ min: 10, max: 99 }), fc.integer({ min: 1000, max: 9999 }), fc.constantFrom('-', ' ')).map(([a, b, c, s]) => `${a}${s}${b}${s}${c}`)
+    const account = fc.integer({ min: 0, max: 99_999_999 }).map((n) => `00${String(n).padStart(8, '0')}`)
+    const secret = fc.constantFrom(SEED_SECRET, 'hunter2-correct-horse')
+    const word = fc.constantFrom('Please', 'note', 'the', 'number', 'is', 'below', 'thanks', '.')
+
+    await fc.assert(
+      fc.asyncProperty(card, ssn, account, secret, fc.array(word, { maxLength: 5 }), async (c, s, a, k, filler) => {
+        const target = g.fake.state.messages.find((m) => m.id === 'm2')!
+        target.body = `${filler.join(' ')} card ${c} ssn ${s} acct ${a} key ${k} ${filler.join(' ')}`
+        g.running.gateway.deps.screen = { classify: async () => ({ flagged: false, reason: 'clean' }) } as never
+        const r = await g.call('gmail_read', { id: 'm2' })
+        expect(r.text).not.toContain(c)
+        expect(r.text).not.toContain(digits(c))
+        expect(r.text).not.toContain(s)
+        expect(r.text).not.toContain(a)
+        expect(r.text).not.toContain(k)
+      }),
+      { numRuns: 60, seed: 20261226 },
+    )
   })
 
   it('R6: the injection screen sees each item masked, so no seeded secret reaches the screen model', async () => {
