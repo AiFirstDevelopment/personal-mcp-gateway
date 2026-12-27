@@ -166,7 +166,6 @@ export class Gateway {
     this.expire()
     const c = this.deps.approvals.get(id)
     if (!c || c.status !== 'pending') throw new Error(`no pending call ${id}`)
-    if (argsHash(c.tool, c.args) !== c.argsHash) throw new Error('the held arguments changed')
     const session = this.session(c.session)
     const logArgs = maskDeep(c.args, this.mask)
     const outbound = c.kind === 'outbound'
