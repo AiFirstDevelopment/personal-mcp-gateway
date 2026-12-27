@@ -147,7 +147,7 @@ and replay refuses a recording made with a different prompt.
 
 | Piece | What it checks |
 |---|---|
-| `tests/rules/` | R1 to R11, case by case, against the fake servers. |
+| `tests/rules/` | R1 to R12, case by case, against the fake servers. |
 | `tests/browser/` | Approval with a passkey on the real page (R9, R10). |
 | `tests/evals/e1-screen.test.ts` | E1: the injection screen on the held-out golden set. |
 | `tests/evals/e2-end-to-end.test.ts` | E2: an agent with and without the gateway. |
