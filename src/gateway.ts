@@ -118,6 +118,7 @@ export class Gateway {
 
   /** Runs a tool on the backend, then screens (R2) and masks (R6) what it returns. */
   private async forward(session: SessionState, tool: ToolDef, args: unknown): Promise<unknown> {
+    session.tainted = false
     const result: ToolResult = await tool.run(args, { backend: this.deps.backend, config: this.config })
     for (const item of result.items) {
       let flagged: boolean
