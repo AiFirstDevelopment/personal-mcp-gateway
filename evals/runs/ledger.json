@@ -1,0 +1,13 @@
+{
+  "runCap": 2,
+  "totalCap": 40,
+  "totalUsd": 0.002269,
+  "runs": [
+    {
+      "id": "record-seed-2026-12-26T23:59:40.813Z",
+      "date": "2026-12-26T23:59:58.362Z",
+      "label": "record the screen on the seeded data",
+      "costUsd": 0.002269
+    }
+  ]
+}
