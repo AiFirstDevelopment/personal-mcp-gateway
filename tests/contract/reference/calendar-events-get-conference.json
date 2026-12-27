@@ -1,0 +1,20 @@
+{
+  "probe": "calendar events.get",
+  "source": "https://developers.google.com/workspace/calendar/api/v3/reference/events#resource",
+  "origin": "doc-derived: written from the resource reference at source, not recorded from a real account",
+  "response": {
+    "kind": "calendar#event",
+    "id": "abc124",
+    "summary": "Video call",
+    "hangoutLink": "https://meet.google.com/abc-defg-hij",
+    "conferenceData": {
+      "conferenceId": "abc-defg-hij",
+      "entryPoints": [
+        {
+          "entryPointType": "video",
+          "uri": "https://meet.google.com/abc-defg-hij"
+        }
+      ]
+    }
+  }
+}

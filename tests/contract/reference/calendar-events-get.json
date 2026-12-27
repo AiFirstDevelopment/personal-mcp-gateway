@@ -1,0 +1,42 @@
+{
+  "probe": "calendar events.get",
+  "source": "https://developers.google.com/workspace/calendar/api/v3/reference/events#resource",
+  "origin": "doc-derived: written from the resource reference at source, not recorded from a real account",
+  "response": {
+    "kind": "calendar#event",
+    "etag": "\"3181\"",
+    "id": "abc123",
+    "status": "confirmed",
+    "htmlLink": "https://www.google.com/calendar/event?eid=abc",
+    "created": "2026-12-01T00:00:00.000Z",
+    "updated": "2026-12-01T00:00:00.000Z",
+    "summary": "Design review",
+    "creator": {
+      "email": "alice@example.com"
+    },
+    "organizer": {
+      "email": "alice@example.com"
+    },
+    "start": {
+      "dateTime": "2026-12-29T10:00:00-05:00",
+      "timeZone": "America/New_York"
+    },
+    "end": {
+      "dateTime": "2026-12-29T11:00:00-05:00",
+      "timeZone": "America/New_York"
+    },
+    "iCalUID": "abc123@google.com",
+    "sequence": 0,
+    "attendees": [
+      {
+        "email": "you@example.com",
+        "responseStatus": "needsAction",
+        "self": true
+      }
+    ],
+    "reminders": {
+      "useDefault": true
+    },
+    "eventType": "default"
+  }
+}

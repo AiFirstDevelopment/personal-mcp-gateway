@@ -1,0 +1,15 @@
+{
+  "probe": "gmail messages.list",
+  "source": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list",
+  "origin": "doc-derived: written from the resource reference at source, not recorded from a real account",
+  "response": {
+    "messages": [
+      {
+        "id": "18c2f3a9b7d4e001",
+        "threadId": "18c2f3a9b7d4e001"
+      }
+    ],
+    "nextPageToken": "0123",
+    "resultSizeEstimate": 201
+  }
+}
