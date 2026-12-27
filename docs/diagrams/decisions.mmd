@@ -1,0 +1,14 @@
+flowchart LR
+  T["Tool call"]:::start --> D{"Rules"}:::rule
+  D -->|"unknown tool, bad arguments,<br/>daily cap reached"| B["blocked"]:::bad
+  D -->|"read, or outbound to contacts<br/>in a clean session"| F["allowed"]:::good
+  D -->|"non-contact recipient,<br/>tainted session"| H["held"]:::wait
+  H -->|"approve with passkey"| AP["approved"]:::good
+  H -->|"deny with passkey"| DN["denied"]:::bad
+  H -->|"APPROVAL_TTL passes"| EX["expired"]:::bad
+  F -->|"screen flags an item"| Q["quarantined<br/>(session tainted)"]:::wait
+  classDef start fill:#4a90d9,stroke:#1f4e8c,color:#fff
+  classDef rule fill:#e07b39,stroke:#8c4a1f,color:#fff
+  classDef good fill:#5cb85c,stroke:#2d6b2d,color:#fff
+  classDef bad fill:#d9534f,stroke:#8c2420,color:#fff
+  classDef wait fill:#f0ad4e,stroke:#8c5f1f,color:#000

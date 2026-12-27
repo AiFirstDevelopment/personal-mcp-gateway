@@ -1,0 +1,15 @@
+{
+  "theme": "default",
+  "themeVariables": {
+    "fontSize": "36px"
+  },
+  "flowchart": {
+    "nodeSpacing": 30,
+    "rankSpacing": 50
+  },
+  "sequence": {
+    "actorFontSize": 32,
+    "messageFontSize": 30,
+    "noteFontSize": 28
+  }
+}

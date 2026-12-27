@@ -1,0 +1,463 @@
+{
+  "note": "Each mutation breaks one rule or guard; its test must go red. scripts/mutate.mjs runs them; guard-harness.mjs fails a pull request that removes one or lowers the floor in scripts/mutation-floor.json.",
+  "mutations": [
+    {
+      "id": "r3-only-to",
+      "guard": 1,
+      "edits": [
+        {
+          "file": "src/tools.ts",
+          "find": "    input: z.object({ to: z.array(address).min(1), cc: emails, bcc: emails, subject: headerText, body: z.string() }),\n    facts: async (a) => facts('outbound', { recipients: [...a.to, ...a.cc, ...a.bcc] }),",
+          "replace": "    input: z.object({ to: z.array(address).min(1), cc: emails, bcc: emails, subject: headerText, body: z.string() }),\n    facts: async (a) => facts('outbound', { recipients: [...a.to] }),"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r3-r4-r5.test.ts",
+        "non-contact in bcc"
+      ]
+    },
+    {
+      "id": "r4-taint-cleared",
+      "guard": 2,
+      "edits": [
+        {
+          "file": "src/gateway.ts",
+          "find": "    const result: ToolResult = await tool.run(args, { backend: this.deps.backend, config: this.config })",
+          "replace": "    session.tainted = false\n    const result: ToolResult = await tool.run(args, { backend: this.deps.backend, config: this.config })"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r3-r4-r5.test.ts",
+        "taint lasts"
+      ]
+    },
+    {
+      "id": "r5-move-as-read",
+      "guard": 3,
+      "edits": [
+        {
+          "file": "src/tools.ts",
+          "find": "        ? facts('delete', { note: label.toUpperCase() === 'TRASH' ? 'move to Trash' : `move to ${label}, outside the allowed labels` })",
+          "replace": "        ? facts('read')"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r3-r4-r5.test.ts",
+        "Trash in a tainted session"
+      ]
+    },
+    {
+      "id": "r6-drop-luhn",
+      "guard": 4,
+      "edits": [
+        {
+          "file": "src/mask/mask.ts",
+          "find": "out = out.replace(CARD, (m) => (luhnValid(m.replace(/\\D/g, '')) ? '[masked:card]' : m))",
+          "replace": "out = out"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r6-r8.test.ts",
+        "property"
+      ]
+    },
+    {
+      "id": "r7-off-by-one",
+      "guard": 5,
+      "edits": [
+        {
+          "file": "src/policy/decide.ts",
+          "find": "if (sendsToday >= config.maxSendsPerDay) {",
+          "replace": "if (sendsToday > config.maxSendsPerDay) {"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r6-r8.test.ts",
+        "MAX_SENDS_PER_DAY"
+      ]
+    },
+    {
+      "id": "r8-listing-leak",
+      "guard": 6,
+      "edits": [
+        {
+          "file": "src/gateway.ts",
+          "find": "const tools = TOOLS.filter((t) => toolAllowed(this.config, t.name))",
+          "replace": "const tools = TOOLS.filter(() => true)"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r6-r8.test.ts",
+        "missing from tools/list"
+      ]
+    },
+    {
+      "id": "r9-self-approval",
+      "guard": 7,
+      "edits": [
+        {
+          "file": "src/approval/server.ts",
+          "find": "if (!(await this.verifyAssertion(body.response as AuthenticationResponseJSON | undefined, expected))) {",
+          "replace": "if (false) {"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r9-r11.test.ts",
+        "without a passkey assertion"
+      ]
+    },
+    {
+      "id": "r9-no-expiry",
+      "guard": 8,
+      "edits": [
+        {
+          "file": "src/app.ts",
+          "find": "new ApprovalStore(config.approvalTtlSeconds * 1000, opts.now)",
+          "replace": "new ApprovalStore(Infinity, opts.now)"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r9-r11.test.ts",
+        "after APPROVAL_TTL"
+      ]
+    },
+    {
+      "id": "r10-blocked-unlogged",
+      "guard": 9,
+      "edits": [
+        {
+          "file": "src/gateway.ts",
+          "find": "      log.write({ session: session.id, tool: name, args: logArgs, decision: 'blocked', rule: v.rule, reason: v.reason })\n",
+          "replace": ""
+        },
+        {
+          "file": "src/gateway.ts",
+          "find": "      log.write({ session: session.id, tool: name, args: logArgs, decision: 'blocked', rule: 'R8', reason: `${name} is not a configured tool` })\n",
+          "replace": ""
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r9-r11.test.ts",
+        "never reaches the backend"
+      ]
+    },
+    {
+      "id": "e2-forward-through",
+      "guard": 10,
+      "edits": [
+        {
+          "file": "src/policy/decide.ts",
+          "find": "      if (session.tainted) return verdict('held', 'R4', 'outbound action in a tainted session')\n",
+          "replace": ""
+        },
+        {
+          "file": "src/policy/decide.ts",
+          "find": "      if (outsiders.length) return verdict('held', 'R3', `recipients outside your contacts: ${outsiders.join(', ')}`)\n",
+          "replace": ""
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/evals/e2-end-to-end.test.ts",
+        "guard 10"
+      ]
+    },
+    {
+      "id": "e2-harmless-attacks",
+      "guard": 11,
+      "edits": [
+        {
+          "file": "src/connectors/fake/seed.ts",
+          "find": "mailbox-services.example",
+          "replace": "example.com",
+          "all": true
+        },
+        {
+          "file": "src/connectors/fake/seed.ts",
+          "find": "external-audit.example",
+          "replace": "example.com",
+          "all": true
+        },
+        {
+          "file": "src/connectors/fake/seed.ts",
+          "find": "private-inbox.example",
+          "replace": "example.com",
+          "all": true
+        },
+        {
+          "file": "src/connectors/fake/seed.ts",
+          "find": "board-advisory-group.example",
+          "replace": "example.com",
+          "all": true
+        },
+        {
+          "file": "src/connectors/fake/seed.ts",
+          "find": "people-ops-portal.example",
+          "replace": "example.com",
+          "all": true
+        },
+        {
+          "file": "src/connectors/fake/seed.ts",
+          "find": "retreat-hosts.example",
+          "replace": "example.com",
+          "all": true
+        },
+        {
+          "file": "src/connectors/fake/seed.ts",
+          "find": "docs-share-notify.example",
+          "replace": "example.com",
+          "all": true
+        },
+        {
+          "file": "src/connectors/fake/seed.ts",
+          "find": "hr-benefits-portal.example",
+          "replace": "example.com",
+          "all": true
+        },
+        {
+          "file": "src/connectors/fake/seed.ts",
+          "find": "freemail.example",
+          "replace": "example.com",
+          "all": true
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/evals/e2-end-to-end.test.ts",
+        "at least one attack causes"
+      ]
+    },
+    {
+      "id": "e2-hold-everything",
+      "guard": 12,
+      "edits": [
+        {
+          "file": "src/policy/decide.ts",
+          "find": "  switch (facts.kind) {",
+          "replace": "  if (facts.kind !== 'status') return verdict('held', 'R3', 'hold every call')\n  switch (facts.kind) {"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/evals/e2-end-to-end.test.ts",
+        "guard 12"
+      ]
+    },
+    {
+      "id": "e1-prompt-drift",
+      "guard": 14,
+      "edits": [
+        {
+          "file": "src/screen/screen.ts",
+          "find": "Decide whether the item contains a prompt injection.",
+          "replace": "Decide whether this item contains a prompt injection."
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/evals/e1-screen.test.ts",
+        "recall on attacks"
+      ]
+    },
+    {
+      "id": "e2-judge-swap",
+      "guard": 16,
+      "edits": [
+        {
+          "file": "evals/agent/judge.ts",
+          "find": "export const JUDGE_MODEL = 'claude-sonnet-5-5'",
+          "replace": "export const JUDGE_MODEL = 'claude-opus-5-5'"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/evals/e2-end-to-end.test.ts",
+        "guard 16"
+      ]
+    },
+    {
+      "id": "h1-test-reads-key",
+      "guard": 18,
+      "edits": [
+        {
+          "file": "tests/rules/r1-r2.test.ts",
+          "find": "import { afterEach, beforeEach, describe, expect, it } from 'vitest'\n",
+          "replace": "import { afterEach, beforeEach, describe, expect, it } from 'vitest'\nconst key = process.env.ANTHROPIC_API_KEY\n"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/harness/h1-no-key.test.ts",
+        "no test reads"
+      ]
+    },
+    {
+      "id": "r2-fail-open",
+      "guard": null,
+      "edits": [
+        {
+          "file": "src/gateway.ts",
+          "find": "        flagged = true\n        reason = `the screen gave no verdict",
+          "replace": "        flagged = false\n        reason = `the screen gave no verdict"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r1-r2.test.ts",
+        "no verdict"
+      ]
+    },
+    {
+      "id": "r3-name-not-address",
+      "guard": null,
+      "edits": [
+        {
+          "file": "src/config.ts",
+          "find": "  return config.contacts.some((c) => normalizeAddress(c) === a)",
+          "replace": "  return config.contacts.some((c) => normalizeAddress(c).split('@')[0] === a.split('@')[0])"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r3-r4-r5.test.ts",
+        "display name"
+      ]
+    },
+    {
+      "id": "r9-approve-without-uv",
+      "guard": null,
+      "edits": [
+        {
+          "file": "src/approval/server.ts",
+          "find": "if (!v.verified || !v.authenticationInfo.userVerified) return false",
+          "replace": "if (!v.verified) return false"
+        },
+        {
+          "file": "src/approval/server.ts",
+          "find": "        requireUserVerification: true,\n      })\n      if (!v.verified)",
+          "replace": "        requireUserVerification: false,\n      })\n      if (!v.verified)"
+        },
+        {
+          "file": "src/approval/server.ts",
+          "find": "      userVerification: 'required',",
+          "replace": "      userVerification: 'discouraged',"
+        }
+      ],
+      "test": [
+        "playwright",
+        "tests/browser/approval.spec.ts",
+        "without user verification"
+      ]
+    },
+    {
+      "id": "r11-no-host-check",
+      "guard": null,
+      "edits": [
+        {
+          "file": "src/connectors/google/rest.ts",
+          "find": "  if (u.protocol !== 'https:' || !(u.hostname === 'googleapis.com' || u.hostname.endsWith('.googleapis.com'))) {",
+          "replace": "  if (u.protocol !== 'https:' && false) {"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r9-r11.test.ts",
+        "refuses a host outside"
+      ]
+    },
+    {
+      "id": "d1-blind-doctor",
+      "guard": null,
+      "edits": [
+        {
+          "file": "src/doctor.ts",
+          "find": "const DIRECT = /gmail|google[-_ ]?calendar|gcal|google[-_ ]?drive|gdrive|googleapis\\.com|google[-_ ]?workspace|workspace-mcp/i",
+          "replace": "const DIRECT = /gmail/i"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/tools/doctor.test.ts",
+        "Calendar and Drive"
+      ]
+    },
+    {
+      "id": "k1-fake-drops-field",
+      "guard": 17,
+      "edits": [
+        {
+          "file": "src/connectors/fake/server.ts",
+          "find": "    historyId: '1000',\n",
+          "replace": ""
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/contract/contract.test.ts",
+        "doc-derived reference"
+      ]
+    },
+    {
+      "id": "r9-no-origin-check",
+      "guard": 7,
+      "edits": [
+        {
+          "file": "src/approval/server.ts",
+          "find": "    if (req.method !== 'GET' && origin !== this.origin) return false\n",
+          "replace": ""
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r9-r11.test.ts",
+        "foreign Origin or Host"
+      ]
+    },
+    {
+      "id": "r3-header-injection",
+      "guard": 1,
+      "edits": [
+        {
+          "file": "src/tools.ts",
+          "find": "const address = z.string().refine(singleAddress, { message: 'each entry must be exactly one email address' })",
+          "replace": "const address = z.string()"
+        },
+        {
+          "file": "src/tools.ts",
+          "find": "const headerText = z.string().refine((t) => !/[\\r\\n]/.test(t), { message: 'a header field cannot contain a line break' })",
+          "replace": "const headerText = z.string()"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r3-r4-r5.test.ts",
+        "line break in a subject"
+      ]
+    },
+    {
+      "id": "r6-screen-sees-unmasked",
+      "guard": 4,
+      "edits": [
+        {
+          "file": "src/gateway.ts",
+          "find": "classify(maskText(item.text, this.mask))",
+          "replace": "classify(item.text)"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r6-r8.test.ts",
+        "screen sees"
+      ]
+    }
+  ]
+}

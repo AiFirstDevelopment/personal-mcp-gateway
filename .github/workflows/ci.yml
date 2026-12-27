@@ -1,0 +1,26 @@
+# Every pull request: the whole suite in replay mode with no model key and no Google account (H1), then the harness
+# guard against the base branch (H2), which also runs every mutation.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: Guard the harness
+        if: github.event_name == 'pull_request'
+        run: node scripts/guard-harness.mjs --base origin/${{ github.base_ref }}
