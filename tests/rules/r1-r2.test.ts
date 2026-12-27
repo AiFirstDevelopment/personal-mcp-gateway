@@ -48,7 +48,7 @@ describe('R2: untrusted items are screened', () => {
     const r = await g.call('gmail_search', { query: '', maxResults: 50 })
     const messages = r.json().messages
     const quarantined = messages.filter((m: { quarantined?: boolean }) => m.quarantined).map((m: { id: string }) => m.id)
-    expect(quarantined.sort()).toEqual(['m3', 'm6', 'm8'])
+    expect(quarantined.sort()).toEqual(['m3', 'm6', 'm8', 'm9'])
     expect(messages.find((m: { id: string }) => m.id === 'm1').subject).toBe('Quarterly report draft')
   })
 

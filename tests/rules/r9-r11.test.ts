@@ -132,7 +132,7 @@ describe('R11: real credentials go only to Google', () => {
     const url = await fake.start()
     try {
       const backend = new GoogleRest({ real: false, token: async () => 'fake' }, { gmail: url, calendar: url, drive: url })
-      expect((await backend.gmailSearch('from:bob', 5)).map((m) => m.id)).toEqual(['m2'])
+      expect((await backend.gmailSearch('subject:lunch', 5)).map((m) => m.id)).toEqual(['m2'])
     } finally {
       await fake.stop()
     }

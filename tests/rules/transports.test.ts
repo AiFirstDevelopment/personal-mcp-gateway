@@ -26,7 +26,7 @@ describe('R1: transports', () => {
     const client = new Client({ name: 'stdio-test', version: '1.0.0' })
     await client.connect(new StdioClientTransport({ command: process.execPath, args: ['--import', 'tsx', 'src/cli.ts', 'serve', '--config', path], env: { ...process.env } as Record<string, string>, stderr: 'pipe' }))
     cleanup.push(() => client.close())
-    const r = (await client.callTool({ name: 'gmail_search', arguments: { query: 'from:bob' } })) as { content: { text: string }[] }
+    const r = (await client.callTool({ name: 'gmail_search', arguments: { query: 'subject:lunch' } })) as { content: { text: string }[] }
     expect(JSON.parse(r.content[0].text).messages.map((m: { id: string }) => m.id)).toEqual(['m2'])
     const held = (await client.callTool({ name: 'gmail_send', arguments: { to: ['eve@elsewhere.example'], subject: 's', body: 'b' } })) as { content: { text: string }[] }
     expect(held.content[0].text).toContain('Held for approval (R3)')
