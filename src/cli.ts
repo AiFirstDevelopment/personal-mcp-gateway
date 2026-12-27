@@ -14,6 +14,7 @@ import { GoogleTokens } from './connectors/google/oauth.js'
 import { osKeychain } from './connectors/keychain.js'
 import { TOOL_NAMES } from './tools.js'
 
+const USAGE = 'usage: personal-mcp-gateway [serve [--http] | init | enroll | login | doctor | fake [--port N] | help] [--config path]'
 const err = (s: string) => process.stderr.write(`${s}\n`)
 const argv = process.argv.slice(2)
 const flag = (name: string) => {
@@ -24,8 +25,13 @@ const home = join(homedir(), '.personal-mcp-gateway')
 const configPath = flag('config') ?? process.env.GATEWAY_CONFIG ?? join(home, 'config.json')
 
 async function main(): Promise<number> {
-  const command = argv[0] && !argv[0].startsWith('--') ? argv[0] : 'serve'
+  const command = argv[0] === '--help' || (argv[0] && !argv[0].startsWith('--')) ? argv[0] : 'serve'
   switch (command) {
+    case 'help':
+    case '--help':
+    case '-h':
+      process.stdout.write(`${USAGE}\n`)
+      return 0
     case 'init': {
       if (existsSync(configPath)) {
         err(`${configPath} exists; not overwriting it.`)
@@ -105,7 +111,7 @@ async function main(): Promise<number> {
       return -1
     }
     default:
-      err('usage: personal-mcp-gateway [serve [--http] | init | enroll | login | doctor | fake [--port N]] [--config path]')
+      err(USAGE)
       return 2
   }
 }
