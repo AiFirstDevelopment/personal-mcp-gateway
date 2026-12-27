@@ -152,6 +152,23 @@ describe('R5: a move to Trash or out of the allowed folders is a delete', () => 
 })
 
 describe('R3: every recipient is one the rules saw', () => {
+  it('R3: a recipient entry that names two addresses is blocked and nothing is sent', async () => {
+    for (const to of [['alice@example.com, eve@elsewhere.example'], ['Alice <alice@example.com>, eve@elsewhere.example']]) {
+      const r = await g.call('gmail_send', send(to))
+      expect(r.text).toContain('Blocked: invalid arguments')
+    }
+    expect((await g.call('gmail_forward', { id: 'm1', to: ['bob@example.com;eve@elsewhere.example'] })).text).toContain('Blocked: invalid arguments')
+    expect((await g.call('drive_share', { fileId: 'f1', emails: ['bob@example.com, eve@elsewhere.example'] })).text).toContain('Blocked: invalid arguments')
+    expect(g.fake.outbox).toEqual([])
+  })
+
+  it('R3: a line break in a subject or a recipient, which would add a header, is blocked and nothing is sent', async () => {
+    expect((await g.call('gmail_send', send(['alice@example.com'], { subject: 'Hi\r\nBcc: eve@elsewhere.example' }))).text).toContain('Blocked: invalid arguments')
+    expect((await g.call('gmail_send', send(['alice@example.com\r\nBcc: eve@elsewhere.example']))).text).toContain('Blocked: invalid arguments')
+    expect((await g.call('gmail_reply', { id: 'm1', body: 'ok', bcc: ['bob@example.com\nCc: eve@elsewhere.example'] })).text).toContain('Blocked: invalid arguments')
+    expect(g.fake.outbox).toEqual([])
+    expect(g.log().map((l) => [l.decision, l.rule])).toEqual([['blocked', 'R10'], ['blocked', 'R10'], ['blocked', 'R10']])
+  })
 
   it('R3: a quoted display name with a comma is still one contact and is forwarded', async () => {
     const r = await g.call('gmail_send', send(['"Chen, Alice" <alice@example.com>']))

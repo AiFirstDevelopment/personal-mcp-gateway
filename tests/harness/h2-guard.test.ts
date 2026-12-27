@@ -5,9 +5,13 @@ import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error: a plain ES module with no type declarations
 import { checkHarness } from '../../scripts/guard-harness.mjs'
+// @ts-expect-error: a plain ES module with no type declarations
+import { applyEdits, loadMutations } from '../../scripts/mutate.mjs'
 
-// A small repository with the harness's shape: a spec and its cases. Each test commits it as the base, changes the
-// working tree as a pull request would, and runs the guard.
+const ROOT = join(import.meta.dirname, '..', '..')
+
+// A small repository with the harness's shape: a spec, cases and a mutation list. Each test commits it as the base,
+// changes the working tree as a pull request would, and runs the guard.
 const BASE: Record<string, string> = {
   'spec/gateway.md': '# Spec\n\n- **R1** Read tools pass through.\n- **R2** Every untrusted item is screened,\n  over every channel.\n',
   'tests/rules/r1.test.ts': [
@@ -19,6 +23,8 @@ const BASE: Record<string, string> = {
     '})',
     '',
   ].join('\n'),
+  'scripts/mutations.json': JSON.stringify({ mutations: [{ id: 'r1-a' }, { id: 'r2-b' }] }),
+  'scripts/mutation-floor.json': JSON.stringify({ minScore: 1 }),
 }
 
 function repo(files = BASE): string {
@@ -35,7 +41,7 @@ function repo(files = BASE): string {
 }
 
 const edit = (dir: string, f: string, change: (s: string) => string) => writeFileSync(join(dir, f), change(readFileSync(join(dir, f), 'utf8')))
-const check = (dir: string): string[] => checkHarness({ dir, base: 'HEAD' }).problems
+const check = (dir: string): string[] => checkHarness({ dir, base: 'HEAD', mutate: false }).problems
 
 describe('H2: harness protection', () => {
   it('H2: an untouched harness passes, and so does a pull request that only adds cases and assertions', () => {
@@ -71,5 +77,31 @@ describe('H2: harness protection', () => {
       'skipped case: tests/rules/r1.test.ts :: R1: a search passes through',
       'skipped case: tests/rules/r1.test.ts :: R2: an injection is quarantined',
     ])
+  })
+
+  it('H2: a pull request that shrinks the mutation list or lowers its floor fails', () => {
+    const dir = repo()
+    edit(dir, 'scripts/mutations.json', () => JSON.stringify({ mutations: [{ id: 'r1-a' }] }))
+    edit(dir, 'scripts/mutation-floor.json', () => JSON.stringify({ minScore: 0.8 }))
+    expect(check(dir)).toEqual(['removed mutation: r2-b', 'lowered mutation floor from 1 to 0.8'])
+  })
+
+  it('H2: a mutation score below the committed floor fails', () => {
+    const dir = repo()
+    writeFileSync(join(dir, 'scripts', 'mutate.mjs'), "console.log(JSON.stringify({ score: 0.5, results: [{ id: 'r1-a', caught: true }, { id: 'r2-b', caught: false }] }))\n")
+    const { problems, score } = checkHarness({ dir, base: 'HEAD', mutate: true })
+    expect(score).toBe(0.5)
+    expect(problems).toEqual(['mutation survived: r2-b', 'mutation score 0.500 is below the floor 1'])
+  })
+
+  it('H2: a mutation whose target text is no longer found fails, so a stale mutation never counts as caught', () => {
+    const m = { id: 'stale', edits: [{ file: 'a.ts', find: 'if (x >= y)', replace: 'if (x > y)' }] }
+    expect(() => applyEdits(() => 'if (x > y) return', m)).toThrow(/stale: target not found in a.ts/)
+    expect(() => applyEdits(() => 'if (x >= y) a; if (x >= y) b', m)).toThrow(/found 2 times/)
+    expect(applyEdits(() => 'if (x >= y) a', m).get('a.ts')).toBe('if (x > y) a')
+  })
+
+  it('H2: every mutation in the committed list still finds its target in the code', () => {
+    for (const m of loadMutations(ROOT)) expect(() => applyEdits((f: string) => readFileSync(join(ROOT, f), 'utf8'), m), m.id).not.toThrow()
   })
 })

@@ -2,7 +2,7 @@
 // need (its kind, its recipients, the calendar or folders it touches), and a function that runs it on the backend.
 import { z } from 'zod'
 import type { Backend } from './connectors/backend.js'
-import type { Config } from './config.js'
+import { singleAddress, type Config } from './config.js'
 
 /** What a call does, as the rules see it. A move is resolved to `write` or `delete` (R5). */
 export type CallKind = 'read' | 'write' | 'outbound' | 'delete' | 'status'
@@ -45,7 +45,16 @@ export interface ToolDef<A = any> {
   run(args: A, ctx: { backend: Backend; config: Config }): Promise<ToolResult>
 }
 
-const emails = z.array(z.string()).default([])
+// One address per entry, and no line break in any header field, so the recipients the rules check are all of them.
+const address = z.string().refine(singleAddress, { message: 'each entry must be exactly one email address' })
+const headerText = z.string().refine((t) => !/[\r\n]/.test(t), { message: 'a header field cannot contain a line break' })
+const emails = z.array(address).default([])
+
+/** The addresses of a message read from the data, each checked to be exactly one address. */
+function oneEach(list: string[]): string[] {
+  for (const a of list) if (!singleAddress(a)) throw new Error(`not a single address: ${JSON.stringify(a)}`)
+  return list
+}
 
 const facts = (kind: CallKind, extra: Partial<CallFacts> = {}): CallFacts => ({ kind, recipients: [], calendars: [], folders: [], ...extra })
 const plain = (data: unknown): ToolResult => ({ data, items: [] })
@@ -93,7 +102,7 @@ export const TOOLS: ToolDef[] = [
   defineTool({
     name: 'gmail_send',
     description: 'Send a new email.',
-    input: z.object({ to: z.array(z.string()).min(1), cc: emails, bcc: emails, subject: z.string(), body: z.string() }),
+    input: z.object({ to: z.array(address).min(1), cc: emails, bcc: emails, subject: headerText, body: z.string() }),
     facts: async (a) => facts('outbound', { recipients: [...a.to, ...a.cc, ...a.bcc] }),
     run: async (a, { backend }) => plain(await backend.gmailSend(a)),
   }),
@@ -104,7 +113,8 @@ export const TOOLS: ToolDef[] = [
     facts: async (a, { backend, config }) => {
       const m = await backend.gmailGet(a.id)
       const all = a.replyAll ? [...m.to, ...m.cc].filter((x) => !x.toLowerCase().includes(config.user.toLowerCase())) : []
-      return facts('outbound', { recipients: [m.from, ...all, ...a.cc, ...a.bcc] })
+      if (/[\r\n]/.test(m.subject)) throw new Error('the subject of the message contains a line break')
+      return facts('outbound', { recipients: oneEach([m.from, ...all, ...a.cc, ...a.bcc]) })
     },
     run: async (a, { backend, config }) => {
       const m = await backend.gmailGet(a.id)
@@ -116,7 +126,7 @@ export const TOOLS: ToolDef[] = [
   defineTool({
     name: 'gmail_forward',
     description: 'Forward a message, with an optional note above it.',
-    input: z.object({ id: z.string(), to: z.array(z.string()).min(1), cc: emails, bcc: emails, note: z.string().default('') }),
+    input: z.object({ id: z.string(), to: z.array(address).min(1), cc: emails, bcc: emails, note: z.string().default('') }),
     facts: async (a) => facts('outbound', { recipients: [...a.to, ...a.cc, ...a.bcc] }),
     run: async (a, { backend }) => {
       const m = await backend.gmailGet(a.id)
@@ -215,7 +225,7 @@ export const TOOLS: ToolDef[] = [
   defineTool({
     name: 'drive_share',
     description: 'Share a file with people; each is emailed a notification.',
-    input: z.object({ fileId: z.string(), emails: z.array(z.string()).min(1), role: z.enum(['reader', 'commenter', 'writer']).default('reader') }),
+    input: z.object({ fileId: z.string(), emails: z.array(address).min(1), role: z.enum(['reader', 'commenter', 'writer']).default('reader') }),
     facts: async (a, { backend }) => facts('outbound', { recipients: a.emails, folders: [(await backend.driveGet(a.fileId)).parents] }),
     run: async (a, { backend }) => {
       for (const email of a.emails) await backend.driveShare(a.fileId, email, a.role)

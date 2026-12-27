@@ -1,5 +1,6 @@
 // Gmail v1, Calendar v3 and Drive v3 over their REST APIs. The same code runs against Google or against the fake
 // servers; only the base URLs and the token provider differ.
+import { singleAddress } from '../../config.js'
 import type { Backend, CalendarEvent, DriveFile, Message, MessageSummary, NewEvent, OutgoingMessage } from '../backend.js'
 
 export interface TokenProvider {
@@ -100,6 +101,8 @@ export function toMessage(m: GmailMessage): Message {
 
 /** An RFC 5322 message, as Gmail's `messages.send` takes it in `raw`. */
 export function rawMessage(m: OutgoingMessage): string {
+  for (const a of [...m.to, ...(m.cc ?? []), ...(m.bcc ?? [])]) if (!singleAddress(a)) throw new Error(`not a single address: ${JSON.stringify(a)}`)
+  if (/[\r\n]/.test(m.subject) || /[\r\n]/.test(m.inReplyTo ?? '')) throw new Error('a header field cannot contain a line break')
   const lines = [`To: ${m.to.join(', ')}`]
   if (m.cc?.length) lines.push(`Cc: ${m.cc.join(', ')}`)
   if (m.bcc?.length) lines.push(`Bcc: ${m.bcc.join(', ')}`)

@@ -15,6 +15,7 @@
     "test:browser": "playwright test",
     "gateway": "tsx src/cli.ts",
     "guard": "node scripts/guard-harness.mjs",
+    "mutate": "node scripts/mutate.mjs",
     "trace": "node scripts/trace.mjs"
   },
   "dependencies": {
