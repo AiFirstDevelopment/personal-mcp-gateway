@@ -10,11 +10,12 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "npm run typecheck && vitest run",
+    "test": "npm run typecheck && vitest run && playwright test",
     "test:unit": "vitest run",
+    "test:browser": "playwright test",
     "gateway": "tsx src/cli.ts",
-    "trace": "node scripts/trace.mjs",
-    "guard": "node scripts/guard-harness.mjs"
+    "guard": "node scripts/guard-harness.mjs",
+    "trace": "node scripts/trace.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",
