@@ -30,7 +30,7 @@ export function luhnValid(digits: string): boolean {
 }
 
 // 13 to 19 digits, optionally grouped by single spaces or hyphens.
-const CARD = /(?<![\d-])\d(?:[ -]?\d){12,18}(?![\d-])/g
+const CARD = /(?<![\d-])\d(?: ?\d){12,18}(?![\d-])/g
 const SSN = /(?<!\d)\d{3}([- ])\d{2}\1\d{4}(?!\d)/g
 
 export function maskText(text: string, rules: MaskRules): string {
