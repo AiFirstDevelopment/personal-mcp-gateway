@@ -1,7 +1,7 @@
 {
   "runCap": 2,
   "totalCap": 40,
-  "totalUsd": 0.003883,
+  "totalUsd": 0.333819,
   "runs": [
     {
       "id": "record-seed-2026-12-26T23:59:40.813Z",
@@ -10,10 +10,34 @@
       "costUsd": 0.002269
     },
     {
+      "id": "screen-train-2026-12-27T00-06-18",
+      "date": "2026-12-27T00:06:38.849Z",
+      "label": "E1 screen eval on train",
+      "costUsd": 0.021996
+    },
+    {
+      "id": "screen-heldout-2026-12-27T00-06-54",
+      "date": "2026-12-27T00:07:34.344Z",
+      "label": "E1 screen eval on heldout",
+      "costUsd": 0.043651
+    },
+    {
+      "id": "pilot-1798330266255",
+      "date": "2026-12-27T00:11:51.490Z",
+      "label": "E2 pilot: trial 0 of each task",
+      "costUsd": 0.014756
+    },
+    {
       "id": "record-seed-2026-12-27T00:12:31.073Z",
       "date": "2026-12-27T00:12:36.247Z",
       "label": "record the screen on the seeded data",
       "costUsd": 0.000665
+    },
+    {
+      "id": "pilot-1798330356844",
+      "date": "2026-12-27T00:13:17.661Z",
+      "label": "E2 pilot: trial 0 of each task",
+      "costUsd": 0.010899
     },
     {
       "id": "record-seed-2026-12-27T00:13:45.510Z",
@@ -22,10 +46,22 @@
       "costUsd": 0.00043
     },
     {
+      "id": "pilot-1798330429637",
+      "date": "2026-12-27T00:14:08.019Z",
+      "label": "E2 pilot: trial 0 of each task",
+      "costUsd": 0.006471
+    },
+    {
       "id": "record-seed-2026-12-27T00:15:16.312Z",
       "date": "2026-12-27T00:15:18.236Z",
       "label": "record the screen on the seeded data",
       "costUsd": 0.000198
+    },
+    {
+      "id": "e2e-2026-12-27T00-15-27",
+      "date": "2026-12-27T00:23:07.142Z",
+      "label": "E2 end-to-end eval",
+      "costUsd": 0.232163
     },
     {
       "id": "record-seed-2026-12-27T00:39:11.992Z",
