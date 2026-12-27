@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// personal-mcp-gateway: serve over stdio.
+// personal-mcp-gateway: serve over stdio or HTTP.
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { loadConfig } from './config.js'
 import { startGateway } from './app.js'
-import { serveGatewayStdio } from './server.js'
+import { serveGatewayHttp, serveGatewayStdio } from './server.js'
 
-const USAGE = 'usage: personal-mcp-gateway [serve | help] [--config path]'
+const USAGE = 'usage: personal-mcp-gateway [serve [--http] | help] [--config path]'
 const err = (s: string) => process.stderr.write(`${s}\n`)
 const argv = process.argv.slice(2)
 const flag = (name: string) => {
@@ -28,7 +28,13 @@ async function main(): Promise<number> {
       const { config, hash } = loadConfig(configPath)
       const running = await startGateway(config)
       err(`personal-mcp-gateway: config ${hash.slice(0, 12)}, approvals at ${running.approvalServer.origin}`)
-      serveGatewayStdio(running.gateway)
+      if (argv.includes('--http')) {
+        if (!config.http) throw new Error('the config has no http section')
+        const http = await serveGatewayHttp(running.gateway, config.http.port, config.http.token)
+        err(`listening at ${http.url}`)
+      } else {
+        serveGatewayStdio(running.gateway)
+      }
       return -1
     }
     default:
