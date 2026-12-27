@@ -51,16 +51,6 @@ export function normalizeAddress(address: string): string {
   return (angle ? angle[1] : address).trim().toLowerCase()
 }
 
-/**
- * True when the text is exactly one address, bare or with a display name (quoted, or unquoted without `,` `;` `@`),
- * and holds no line break. Anything else could name a second recipient in a mail header that the rules never saw.
- */
-export function singleAddress(text: string): boolean {
-  if (/[\r\n]/.test(text)) return false
-  const addr = '[^<>\\s,;"@]+@[^<>\\s,;"@]+'
-  return new RegExp(`^\\s*(?:"(?:[^"\\\\\\r\\n]|\\\\.)*"|[^"<>,;@]*)\\s*<${addr}>\\s*$`).test(text) || new RegExp(`^\\s*${addr}\\s*$`).test(text)
-}
-
 export function isContact(config: Config, address: string): boolean {
   const a = normalizeAddress(address)
   return config.contacts.some((c) => normalizeAddress(c) === a)
