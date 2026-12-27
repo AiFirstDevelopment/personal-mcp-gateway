@@ -472,6 +472,22 @@
         "tests/harness/h2-guard.test.ts",
         "skips a case"
       ]
+    },
+    {
+      "id": "r12-writer-share-forwarded",
+      "guard": null,
+      "edits": [
+        {
+          "file": "src/policy/decide.ts",
+          "find": "      if (facts.shareRole === 'writer') return verdict('held', 'R12', 'a share that grants writer')\n",
+          "replace": ""
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r3-r4-r5.test.ts",
+        "grants writer to a contact is held"
+      ]
     }
   ]
 }
