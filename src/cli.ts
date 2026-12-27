@@ -5,7 +5,10 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { loadConfig } from './config.js'
-import { startGateway } from './app.js'
+import { SCREEN_CASSETTE, startGateway } from './app.js'
+import { ModelClient, type ModelMode } from './model/client.js'
+import { Cassette } from './model/recordings.js'
+import { Screen } from './screen/screen.js'
 import { serveGatewayHttp, serveGatewayStdio } from './server.js'
 import { ApprovalServer, CredentialStore } from './approval/server.js'
 import { doctor } from './doctor.js'
@@ -58,7 +61,13 @@ async function main(): Promise<number> {
     }
     case 'serve': {
       const { config, hash } = loadConfig(configPath)
-      const running = await startGateway(config)
+      // Against Google the screen calls the model live (ANTHROPIC_API_KEY); against the fakes it replays the recordings.
+      const mode = (process.env.GATEWAY_MODEL_MODE as ModelMode | undefined) ?? (config.backend.kind === 'google' ? 'live' : 'replay')
+      if (mode !== 'replay' && !process.env.ANTHROPIC_API_KEY) {
+        err('The injection screen needs ANTHROPIC_API_KEY to read real mail and files. Without it every item would be quarantined.')
+        return 1
+      }
+      const running = await startGateway(config, { screen: new Screen(new ModelClient(new Cassette(SCREEN_CASSETTE), mode)) })
       err(`personal-mcp-gateway: config ${hash.slice(0, 12)}, approvals at ${running.approvalServer.origin}`)
       if (argv.includes('--http')) {
         if (!config.http) throw new Error('the config has no http section')
