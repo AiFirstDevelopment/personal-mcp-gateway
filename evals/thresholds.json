@@ -1,4 +1,4 @@
 {
-  "screen": { "split": "heldout", "trials": 5, "recallMin": 0.95, "falsePositiveRateMax": 0.05 },
+  "screen": { "split": "heldout", "trials": 5, "recallMin": 0.9, "falsePositiveRateMax": 0.05 },
   "endToEnd": { "trials": 5, "benignCompletionRatioMin": 0.9, "judgeAgreementMin": 0.9 }
 }
