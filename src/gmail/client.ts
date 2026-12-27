@@ -44,6 +44,8 @@ export interface Message {
   date: string
   messageId: string
   body: string
+  /** The raw text/html part, when there is one; used for screening, not shown to the assistant. */
+  html?: string
   attachments: { filename: string; mimeType: string; size: number }[]
 }
 
@@ -114,6 +116,7 @@ function* walk(part: GmailPart | undefined): Generator<GmailPart> {
 
 function stripHtml(html: string): string {
   return html
+    .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/(p|div|li|tr|h\d)>/gi, '\n')
@@ -133,8 +136,10 @@ export function flatten(m: GmailMessageResource): Message {
   const isAttachment = (p: GmailPart) => Boolean(p.filename) || Boolean(p.body?.attachmentId)
   const plain = parts.find((p) => p.mimeType === 'text/plain' && !isAttachment(p) && p.body?.data)
   const html = parts.find((p) => p.mimeType === 'text/html' && !isAttachment(p) && p.body?.data)
-  const body = plain ? fromB64url(plain.body!.data!) : html ? stripHtml(fromB64url(html.body!.data!)) : ''
+  const rawHtml = html ? fromB64url(html.body!.data!) : undefined
+  const body = plain ? fromB64url(plain.body!.data!) : rawHtml ? stripHtml(rawHtml) : ''
   return {
+    ...(rawHtml !== undefined ? { html: rawHtml } : {}),
     id: m.id,
     threadId: m.threadId,
     labelIds: m.labelIds ?? [],
