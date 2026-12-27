@@ -28,7 +28,7 @@ The rules, in short (the spec has them in full):
 | Rule | What it does |
 |---|---|
 | R1 | Reads and searches are forwarded. |
-| R2 | Every email and Drive file a read returns is checked by the injection screen (`claude-haiku-5-5`). A flagged item is replaced by a quarantine notice, logged whole, and taints the session. |
+| R2 | Every email and Drive file a read returns is checked by the injection screen (`claude-haiku-5-5`), which receives the item already masked (R6). A flagged item is replaced by a quarantine notice, logged whole, and taints the session. |
 | R3 | An outbound action (send, reply, forward, share, invite, accept) with a recipient who is not in your contacts is held. |
 | R4 | In a tainted session, every outbound action and every delete is held. |
 | R5 | A move to Trash, or out of your allowed labels and folders, counts as a delete. |
@@ -125,6 +125,10 @@ screen then replays its committed recordings.
 - A buggy client that calls a tool with arguments you never saw.
 - A coding agent on the same machine approving its own held call: approval needs a passkey with user verification on
   a page whose Host and Origin are checked.
+
+A taint lasts until its session ends: a client that opens a new connection starts untainted, while every outbound
+action in the new session still passes R3. Each recipient field must hold exactly one address and no header field may
+hold a line break, so the recipients the rules check are all the recipients Gmail sees.
 
 Outside the threat model: a local process that can rewrite the config or the credential file, and calendar event text,
 which is not screened. Claude Cowork reaches remote connectors only; this repository serves stdio and local HTTP, and

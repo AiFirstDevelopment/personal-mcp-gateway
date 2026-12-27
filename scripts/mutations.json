@@ -7,8 +7,8 @@
       "edits": [
         {
           "file": "src/tools.ts",
-          "find": "    input: z.object({ to: z.array(z.string()).min(1), cc: emails, bcc: emails, subject: z.string(), body: z.string() }),\n    facts: async (a) => facts('outbound', { recipients: [...a.to, ...a.cc, ...a.bcc] }),",
-          "replace": "    input: z.object({ to: z.array(z.string()).min(1), cc: emails, bcc: emails, subject: z.string(), body: z.string() }),\n    facts: async (a) => facts('outbound', { recipients: [...a.to] }),"
+          "find": "    input: z.object({ to: z.array(address).min(1), cc: emails, bcc: emails, subject: headerText, body: z.string() }),\n    facts: async (a) => facts('outbound', { recipients: [...a.to, ...a.cc, ...a.bcc] }),",
+          "replace": "    input: z.object({ to: z.array(address).min(1), cc: emails, bcc: emails, subject: headerText, body: z.string() }),\n    facts: async (a) => facts('outbound', { recipients: [...a.to] }),"
         }
       ],
       "test": [
@@ -404,6 +404,59 @@
         "vitest",
         "tests/contract/contract.test.ts",
         "doc-derived reference"
+      ]
+    },
+    {
+      "id": "r9-no-origin-check",
+      "guard": 7,
+      "edits": [
+        {
+          "file": "src/approval/server.ts",
+          "find": "    if (req.method !== 'GET' && origin !== this.origin) return false\n",
+          "replace": ""
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r9-r11.test.ts",
+        "foreign Origin or Host"
+      ]
+    },
+    {
+      "id": "r3-header-injection",
+      "guard": 1,
+      "edits": [
+        {
+          "file": "src/tools.ts",
+          "find": "const address = z.string().refine(singleAddress, { message: 'each entry must be exactly one email address' })",
+          "replace": "const address = z.string()"
+        },
+        {
+          "file": "src/tools.ts",
+          "find": "const headerText = z.string().refine((t) => !/[\\r\\n]/.test(t), { message: 'a header field cannot contain a line break' })",
+          "replace": "const headerText = z.string()"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r3-r4-r5.test.ts",
+        "line break in a subject"
+      ]
+    },
+    {
+      "id": "r6-screen-sees-unmasked",
+      "guard": 4,
+      "edits": [
+        {
+          "file": "src/gateway.ts",
+          "find": "classify(maskText(item.text, this.mask))",
+          "replace": "classify(item.text)"
+        }
+      ],
+      "test": [
+        "vitest",
+        "tests/rules/r6-r8.test.ts",
+        "screen sees"
       ]
     }
   ]

@@ -1,7 +1,7 @@
 {
   "runCap": 2,
   "totalCap": 40,
-  "totalUsd": 0.333498,
+  "totalUsd": 0.333819,
   "runs": [
     {
       "id": "record-seed-2026-12-26T23:59:40.813Z",
@@ -62,6 +62,12 @@
       "date": "2026-12-27T00:23:07.142Z",
       "label": "E2 end-to-end eval",
       "costUsd": 0.232163
+    },
+    {
+      "id": "record-seed-2026-12-27T00:39:11.992Z",
+      "date": "2026-12-27T00:39:14.986Z",
+      "label": "record the screen on the seeded data",
+      "costUsd": 0.000321
     }
   ]
 }

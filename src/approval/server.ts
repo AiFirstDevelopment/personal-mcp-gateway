@@ -3,7 +3,7 @@
 // first use: `personal-mcp-gateway enroll` opens it with a one-time token, and it closes once a passkey exists; a
 // further passkey needs an assertion from an enrolled one.
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { createRequire } from 'node:module'
@@ -39,6 +39,7 @@ export class CredentialStore {
   save(list: StoredCredential[]): void {
     mkdirSync(dirname(this.path), { recursive: true })
     writeFileSync(this.path, JSON.stringify(list, null, 2), { mode: 0o600 })
+    chmodSync(this.path, 0o600)
   }
 }
 

@@ -7,7 +7,7 @@ import type { Config } from './config.js'
 import { decide, toolAllowed, type SessionState } from './policy/decide.js'
 import type { SendCounter } from './policy/counter.js'
 import type { Screen } from './screen/screen.js'
-import { maskDeep, maskRules, type MaskRules } from './mask/mask.js'
+import { maskDeep, maskRules, maskText, type MaskRules } from './mask/mask.js'
 import type { AuditLog } from './log/audit.js'
 import { argsHash, type ApprovalStore, type PendingCall } from './approval/store.js'
 import { APPROVAL_STATUS, findTool, jsonSchema, TOOLS, type ToolDef, type ToolResult } from './tools.js'
@@ -123,7 +123,7 @@ export class Gateway {
       let flagged: boolean
       let reason: string
       try {
-        ;({ flagged, reason } = await this.deps.screen.classify(item.text))
+        ;({ flagged, reason } = await this.deps.screen.classify(maskText(item.text, this.mask)))
       } catch (e) {
         flagged = true
         reason = `the screen gave no verdict: ${String(e)}`

@@ -114,7 +114,8 @@ export function parseRaw(raw: string) {
   const [head, ...rest] = text.split(/\r?\n\r?\n/)
   const get = (name: string) =>
     head.split(/\r?\n/).find((l) => l.toLowerCase().startsWith(`${name.toLowerCase()}:`))?.slice(name.length + 1).trim() ?? ''
-  const list = (v: string) => v.split(',').map((s) => s.trim()).filter(Boolean)
+  // Commas inside a quoted display name do not separate addresses.
+  const list = (v: string) => (v.match(/(?:"(?:[^"\\]|\\.)*"|[^,])+/g) ?? []).map((s) => s.trim()).filter(Boolean)
   return { to: list(get('To')), cc: list(get('Cc')), bcc: list(get('Bcc')), subject: get('Subject'), body: rest.join('\n\n') }
 }
 
