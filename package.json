@@ -10,6 +10,7 @@
   },
   "scripts": {
     "start": "tsx src/main.ts",
+    "fake": "tsx src/connectors/fake/main.ts",
     "typecheck": "tsc --noEmit",
     "test": "npm run typecheck && vitest run",
     "test:unit": "vitest run"
