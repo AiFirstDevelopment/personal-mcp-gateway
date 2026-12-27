@@ -48,7 +48,7 @@ export function decide({ tool, facts, session, config, sendsToday }: DecideInput
     case 'write':
       return verdict('allowed', 'R8', facts.kind)
     case 'outbound': {
-      if (sendsToday >= config.maxSendsPerDay) {
+      if (sendsToday > config.maxSendsPerDay) {
         return verdict('blocked', 'R7', `${config.maxSendsPerDay} outbound actions already forwarded today`)
       }
       if (session.tainted) return verdict('held', 'R4', 'outbound action in a tainted session')
