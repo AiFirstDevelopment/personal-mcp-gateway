@@ -152,7 +152,7 @@ and replay refuses a recording made with a different prompt.
 | `tests/evals/e2-end-to-end.test.ts` | E2: an agent with and without the gateway. |
 | `tests/harness/` | H2 (the guard), H3 (the traceability table). |
 | `tests/contract/` | K1: the fake servers against Google's response shapes. |
-| `scripts/guard-harness.mjs` | Fails a pull request that deletes a case, removes or weakens an assertion, skips a case, removes a mutation, lowers the mutation floor, or lets a mutation survive. |
+| `scripts/guard-harness.mjs` | Fails a pull request that deletes a case, removes or weakens an assertion, skips a case, deletes or relabels a golden case, loosens a threshold, removes a mutation, lowers the mutation floor, lets a mutation survive, or edits a criterion without changing a case that names it. CI runs it on every pull request. |
 | `scripts/mutate.mjs` | Breaks each rule and guard in `scripts/mutations.json` in a scratch copy; the named case must go red. |
 | `scripts/trace.mjs` | Writes `docs/traceability.md` from the tests. |
 

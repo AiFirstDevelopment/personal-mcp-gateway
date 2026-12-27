@@ -102,7 +102,8 @@ The rules above are checked case by case. These criteria are checked as a whole:
   outbox. An LLM judge (`claude-sonnet-5-5`), calibrated to at least 90% agreement with the author's labels, scores the
   benign tasks completed through the gateway at no less than 90% of the baseline.
 - **H2** Harness protection. `scripts/guard-harness.mjs` fails a pull request that deletes a case, removes or weakens
-  an assertion, skips a case, shrinks the mutation list, or lowers the mutation score below its committed floor.
+  an assertion, skips a case, shrinks the mutation list, lowers the mutation score below its committed floor, or edits a
+  criterion in this file without changing a case that names it.
 - **H3** Traceability. Every criterion id has at least one case, every case names an id, and the table in
   `docs/traceability.md` is generated from the tests.
 - **D1** Doctor. With a direct Gmail, Calendar or Drive connector in a seeded MCP client config, `doctor` names it and

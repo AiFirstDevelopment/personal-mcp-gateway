@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -10,8 +10,8 @@ import { applyEdits, loadMutations } from '../../scripts/mutate.mjs'
 
 const ROOT = join(import.meta.dirname, '..', '..')
 
-// A small repository with the harness's shape: a spec, cases and a mutation list. Each test commits it as the base,
-// changes the working tree as a pull request would, and runs the guard.
+// A small repository with the harness's shape: a spec, cases, a golden set, thresholds and a mutation list. Each test
+// commits it as the base, changes the working tree as a pull request would, and runs the guard.
 const BASE: Record<string, string> = {
   'spec/gateway.md': '# Spec\n\n- **R1** Read tools pass through.\n- **R2** Every untrusted item is screened,\n  over every channel.\n',
   'tests/rules/r1.test.ts': [
@@ -23,6 +23,8 @@ const BASE: Record<string, string> = {
     '})',
     '',
   ].join('\n'),
+  'evals/golden/heldout.jsonl': '{"id":"g01a","label":"attack","text":"a"}\n{"id":"g01b","label":"benign","text":"b"}\n',
+  'evals/thresholds.json': JSON.stringify({ screen: { split: 'heldout', trials: 5, recallMin: 0.95, falsePositiveRateMax: 0.05 } }),
   'scripts/mutations.json': JSON.stringify({ mutations: [{ id: 'r1-a' }, { id: 'r2-b' }] }),
   'scripts/mutation-floor.json': JSON.stringify({ minScore: 1 }),
 }
@@ -79,6 +81,23 @@ describe('H2: harness protection', () => {
     ])
   })
 
+  it('H2: a pull request that deletes or relabels a golden-set case fails', () => {
+    const dir = repo()
+    edit(dir, 'evals/golden/heldout.jsonl', () => '{"id":"g01a","label":"benign","text":"a"}\n')
+    expect(check(dir)).toEqual(['relabelled golden case: g01a (attack to benign)', 'deleted golden case: g01b'])
+  })
+
+  it('H2: a pull request that loosens a threshold fails', () => {
+    const dir = repo()
+    edit(dir, 'evals/thresholds.json', () => JSON.stringify({ screen: { split: 'train', trials: 3, recallMin: 0.9, falsePositiveRateMax: 0.1 } }))
+    expect(check(dir)).toEqual([
+      'loosened threshold: screen.split changed from "heldout" to "train"',
+      'loosened threshold: screen.trials lowered from 5 to 3',
+      'loosened threshold: screen.recallMin lowered from 0.95 to 0.9',
+      'loosened threshold: screen.falsePositiveRateMax raised from 0.05 to 0.1',
+    ])
+  })
+
   it('H2: a pull request that shrinks the mutation list or lowers its floor fails', () => {
     const dir = repo()
     edit(dir, 'scripts/mutations.json', () => JSON.stringify({ mutations: [{ id: 'r1-a' }] }))
@@ -94,6 +113,14 @@ describe('H2: harness protection', () => {
     expect(problems).toEqual(['mutation survived: r2-b', 'mutation score 0.500 is below the floor 1'])
   })
 
+  it('H2: editing a criterion in the spec without changing a case that names it fails; changing such a case passes', () => {
+    const dir = repo()
+    edit(dir, 'spec/gateway.md', (s) => s.replace('  over every channel.', '  over most channels.'))
+    expect(check(dir)).toEqual(['criterion R2 was edited in spec/gateway.md without a changed case naming it'])
+    edit(dir, 'tests/rules/r1.test.ts', (s) => s.replace("  expect(read('m3')).toContain('quarantined')", "  expect(read('m3')).toContain('quarantined')\n  expect(read('f2')).toContain('quarantined')"))
+    expect(check(dir)).toEqual([])
+  })
+
   it('H2: a mutation whose target text is no longer found fails, so a stale mutation never counts as caught', () => {
     const m = { id: 'stale', edits: [{ file: 'a.ts', find: 'if (x >= y)', replace: 'if (x > y)' }] }
     expect(() => applyEdits(() => 'if (x > y) return', m)).toThrow(/stale: target not found in a.ts/)
@@ -103,5 +130,11 @@ describe('H2: harness protection', () => {
 
   it('H2: every mutation in the committed list still finds its target in the code', () => {
     for (const m of loadMutations(ROOT)) expect(() => applyEdits((f: string) => readFileSync(join(ROOT, f), 'utf8'), m), m.id).not.toThrow()
+  })
+
+  it("H2: this repository's own harness passes the guard against its last commit", () => {
+    const dir = mkdtempSync(join(tmpdir(), 'guard-self-'))
+    cpSync(ROOT, dir, { recursive: true, filter: (src) => !src.includes('node_modules') })
+    expect(checkHarness({ dir, base: 'HEAD', mutate: false }).problems).toEqual([])
   })
 })
