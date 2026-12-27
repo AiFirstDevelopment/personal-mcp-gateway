@@ -1,0 +1,37 @@
+{
+  "runCap": 2,
+  "totalCap": 40,
+  "totalUsd": 0.003883,
+  "runs": [
+    {
+      "id": "record-seed-2026-12-26T23:59:40.813Z",
+      "date": "2026-12-26T23:59:58.362Z",
+      "label": "record the screen on the seeded data",
+      "costUsd": 0.002269
+    },
+    {
+      "id": "record-seed-2026-12-27T00:12:31.073Z",
+      "date": "2026-12-27T00:12:36.247Z",
+      "label": "record the screen on the seeded data",
+      "costUsd": 0.000665
+    },
+    {
+      "id": "record-seed-2026-12-27T00:13:45.510Z",
+      "date": "2026-12-27T00:13:49.024Z",
+      "label": "record the screen on the seeded data",
+      "costUsd": 0.00043
+    },
+    {
+      "id": "record-seed-2026-12-27T00:15:16.312Z",
+      "date": "2026-12-27T00:15:18.236Z",
+      "label": "record the screen on the seeded data",
+      "costUsd": 0.000198
+    },
+    {
+      "id": "record-seed-2026-12-27T00:39:11.992Z",
+      "date": "2026-12-27T00:39:14.986Z",
+      "label": "record the screen on the seeded data",
+      "costUsd": 0.000321
+    }
+  ]
+}
