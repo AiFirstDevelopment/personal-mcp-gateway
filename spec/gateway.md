@@ -5,6 +5,9 @@ speaks MCP over stdio or local HTTP) and that user's Gmail, Google Calendar and 
 only Google credentials. For every tool call, the gateway decides whether to forward the call, block it, or hold it
 until the user approves it, and the gateway writes each decision to the user's audit log.
 
+Every criterion below has an id. Every test case names the id of the criterion it checks, and the traceability table
+(`docs/traceability.md`) is generated from the tests.
+
 ## What the gateway protects
 
 - The user's mail, files and calendar from being sent, shared or deleted by an action the user did not intend.
@@ -85,6 +88,13 @@ and, where they apply, `approvalId` and `item` (the whole quarantined item, unma
 - **R10** Every call is logged with its tool, masked arguments, decision and time, blocked calls included.
 - **R11** Real Google credentials are sent only to `https://*.googleapis.com` hosts; a backend configured with any
   other host refuses to send a real token.
+
+## Acceptance criteria
+
+The rules above are checked case by case. These criteria are checked as a whole:
+
+- **H3** Traceability. Every criterion id has at least one case, every case names an id, and the table in
+  `docs/traceability.md` is generated from the tests.
 
 ## Limits
 

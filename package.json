@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "npm run typecheck && vitest run",
     "test:unit": "vitest run",
-    "gateway": "tsx src/cli.ts"
+    "gateway": "tsx src/cli.ts",
+    "trace": "node scripts/trace.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",
