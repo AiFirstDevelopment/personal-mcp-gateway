@@ -214,6 +214,9 @@ with reference responses written from Google's API reference. The nightly workfl
 runs `scripts/contract-live.ts` against a test account's real APIs, with GET requests only, and fails on any field the
 fake lacks. It is off until the repository variable `CONTRACT_ENABLED` is `true` and the secrets `GOOGLE_CLIENT_ID`,
 `GOOGLE_CLIENT_SECRET` and `GOOGLE_REFRESH_TOKEN` are set.
+On this repository the job is on, against a test account: its first run with an event on the account (run
+52282987980) failed on five fields the fakes lacked, and after pull request 7 run 52285772988 passed. Those runs, and
+`scripts/live-run.ts` running `serve` against the same account, are in [`docs/live/`](docs/live/README.md).
 
 ## Decisions
 
