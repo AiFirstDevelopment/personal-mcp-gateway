@@ -9,6 +9,7 @@ secret is in these files. Message and file bodies are cut to 200 characters in t
 - `contract-run-52282987980-red.txt`: the contract workflow's first run with an event on the account (GitHub Actions run
   52282987980): five fields of the real responses were missing in the fakes. Run 52282831424, before it, stopped
   because the account had no event; one event, "Contract test seed", was added.
+- `contract-run-52285772988-green.txt`: the contract workflow on main after pull request 7: every probe passes.
 - `contract-local-green.txt`: the same contract from this Mac after the fix (pull request 7): every probe passes.
 - `doctor.txt`: `doctor` on this Mac.
 - `transcript.json`, `audit.jsonl`: `scripts/live-run.ts` through `serve` over stdio: a mail search and read, the
