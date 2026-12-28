@@ -23,3 +23,6 @@ secret is in these files. Message and file bodies are cut to 200 characters in t
 - `approve/`: `scripts/live-approve.ts` through `serve`: a send to the test account's own address, which is not a
   contact, held under R3; Joel approved it on the approval page with his enrolled passkey (Touch ID), the gateway
   forwarded it (`approved`, R9) and Gmail delivered it; `approval_status` then read `approved` with the sent message.
+  The run used the script's first version (commit 6152264), which took the recipient as an argument. The script was
+  changed after the run: it now sends only to the test account, refuses to run when that address is a contact, and
+  waits for the approved call's result. The changed script has not been run against the live account.
