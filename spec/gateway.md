@@ -112,7 +112,8 @@ The rules above are checked case by case. These criteria are checked as a whole:
 - **D1** Doctor. With a direct Gmail, Calendar or Drive connector in a seeded MCP client config, `doctor` names it and
   exits non-zero.
 - **K1** Contract. A nightly job runs the fake servers' contract tests against the real APIs on a test account, and a
-  field the fake lacks fails it.
+  field the fake lacks fails it. Both sides are probed with the same kind of resource: the newest message, against a
+  fake message with the same MIME structure (one part, or several), and an event the account itself organized.
 
 ## Limits
 

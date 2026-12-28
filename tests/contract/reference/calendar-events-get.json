@@ -1,7 +1,7 @@
 {
   "probe": "calendar events.get",
   "source": "https://developers.google.com/workspace/calendar/api/v3/reference/events#resource",
-  "origin": "doc-derived: written from the resource reference at source, not recorded from a real account",
+  "origin": "doc-derived: written from the resource reference at source; the fields the live contract run 52282987980 found missing were added in that run's shape (and calendar-events-get's creator and organizer made the account's own, as the run's event was), with no value from the test account",
   "response": {
     "kind": "calendar#event",
     "etag": "\"3181\"",
@@ -12,10 +12,12 @@
     "updated": "2026-12-01T00:00:00.000Z",
     "summary": "Design review",
     "creator": {
-      "email": "alice@example.com"
+      "email": "you@example.com",
+      "self": true
     },
     "organizer": {
-      "email": "alice@example.com"
+      "email": "you@example.com",
+      "self": true
     },
     "start": {
       "dateTime": "2026-12-29T10:00:00-05:00",

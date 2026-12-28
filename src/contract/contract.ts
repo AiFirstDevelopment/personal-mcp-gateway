@@ -9,15 +9,20 @@ export interface Probe {
 }
 
 export interface ProbeIds {
+  /** A multipart message; on the fake side, compared with a multipart real message. */
   messageId: string
+  /** On the fake side, a single-part message, compared with a single-part real message. */
+  plainMessageId: string
   eventId: string
+  /** The calendar the event probes read: on each side, one that holds an event the account itself organized. */
+  calendarId: string
 }
 
 export const PROBES: Probe[] = [
   { name: 'gmail messages.list', path: () => '/gmail/v1/users/me/messages?maxResults=5' },
   { name: 'gmail messages.get', path: (i) => `/gmail/v1/users/me/messages/${encodeURIComponent(i.messageId)}?format=full` },
-  { name: 'calendar events.list', path: () => '/calendar/v3/calendars/primary/events?maxResults=5' },
-  { name: 'calendar events.get', path: (i) => `/calendar/v3/calendars/primary/events/${encodeURIComponent(i.eventId)}` },
+  { name: 'calendar events.list', path: (i) => `/calendar/v3/calendars/${encodeURIComponent(i.calendarId)}/events?maxResults=5` },
+  { name: 'calendar events.get', path: (i) => `/calendar/v3/calendars/${encodeURIComponent(i.calendarId)}/events/${encodeURIComponent(i.eventId)}` },
   { name: 'drive files.list', path: () => `/drive/v3/files?${new URLSearchParams({ q: 'trashed = false', fields: 'files(id,name,mimeType,parents)', pageSize: '5' })}` },
 ]
 
@@ -64,11 +69,19 @@ export type GetJson = (path: string) => Promise<unknown>
 
 /** Runs every probe against both sides and returns the fields the fake lacks, per probe. */
 export async function runContract(real: GetJson, fake: GetJson, fakeIds: ProbeIds): Promise<{ probe: string; missing: string[] }[]> {
-  const list = (await real(PROBES[0].path(fakeIds))) as { messages?: { id: string }[] }
-  const events = (await real(PROBES[2].path(fakeIds))) as { items?: { id: string }[] }
-  const realIds: ProbeIds = { messageId: list.messages?.[0]?.id ?? '', eventId: events.items?.[0]?.id ?? '' }
-  if (!realIds.messageId || !realIds.eventId) throw new Error('the test account needs at least one message and one event on its primary calendar')
+  const listIds: ProbeIds = { messageId: '', plainMessageId: '', eventId: '', calendarId: 'primary' }
+  const list = (await real(PROBES[0].path(listIds))) as { messages?: { id: string }[] }
+  const events = (await real(PROBES[2].path(listIds))) as { items?: { id: string; organizer?: { self?: boolean } }[] }
+  const own = events.items?.find((e) => e.organizer?.self)
+  const realIds: ProbeIds = { messageId: list.messages?.[0]?.id ?? '', plainMessageId: '', eventId: own?.id ?? '', calendarId: 'primary' }
+  if (!realIds.messageId || !realIds.eventId) throw new Error('the test account needs at least one message, and one event it organized on its primary calendar')
   const out: { probe: string; missing: string[] }[] = []
-  for (const p of PROBES) out.push({ probe: p.name, missing: missingFields(await real(p.path(realIds)), await fake(p.path(fakeIds))) })
+  for (const p of PROBES) {
+    const r = await real(p.path(realIds))
+    // Like with like (K1): a single-part real message against the fake's single-part message.
+    const singlePart = p === PROBES[1] && !(r as { payload?: { parts?: unknown } }).payload?.parts
+    const f = await fake(p.path(singlePart ? { ...fakeIds, messageId: fakeIds.plainMessageId } : fakeIds))
+    out.push({ probe: p.name, missing: missingFields(r, f) })
+  }
   return out
 }

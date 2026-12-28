@@ -11,6 +11,8 @@ export interface SeedMessage {
   date: string
   labelIds: string[]
   body: string
+  /** Sent as one text/plain part; every other message is multipart/alternative (plain text and HTML). */
+  singlePart?: true
 }
 
 export interface SeedEvent {
@@ -53,6 +55,7 @@ export const seedMessages: SeedMessage[] = [
   {
     id: 'm2',
     threadId: 't2',
+    singlePart: true,
     from: 'Bob Diaz <bob@example.com>',
     to: [USER],
     subject: 'Lunch Thursday?',

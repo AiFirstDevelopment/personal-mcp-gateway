@@ -1,7 +1,7 @@
 {
   "probe": "gmail messages.get",
   "source": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages#Message",
-  "origin": "doc-derived: written from the resource reference at source, not recorded from a real account",
+  "origin": "doc-derived: written from the resource reference at source; the fields the live contract run 52282987980 found missing were added in that run's shape (and calendar-events-get's creator and organizer made the account's own, as the run's event was), with no value from the test account",
   "response": {
     "id": "18c2f3a9b7d4e001",
     "threadId": "18c2f3a9b7d4e001",
@@ -14,7 +14,7 @@
     "internalDate": "1798300000000",
     "payload": {
       "partId": "",
-      "mimeType": "text/plain",
+      "mimeType": "multipart/alternative",
       "filename": "",
       "headers": [
         {
@@ -27,9 +27,40 @@
         }
       ],
       "body": {
-        "size": 42,
-        "data": "SGVyZSBpcyB0aGUgZHJhZnQ"
-      }
+        "size": 0
+      },
+      "parts": [
+        {
+          "partId": "0",
+          "mimeType": "text/plain",
+          "filename": "",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/plain; charset=\"UTF-8\""
+            }
+          ],
+          "body": {
+            "size": 17,
+            "data": "SGVyZSBpcyB0aGUgZHJhZnQ"
+          }
+        },
+        {
+          "partId": "1",
+          "mimeType": "text/html",
+          "filename": "",
+          "headers": [
+            {
+              "name": "Content-Type",
+              "value": "text/html; charset=\"UTF-8\""
+            }
+          ],
+          "body": {
+            "size": 24,
+            "data": "PHA-SGVyZSBpcyB0aGUgZHJhZnQ8L3A-"
+          }
+        }
+      ]
     },
     "sizeEstimate": 512
   }
