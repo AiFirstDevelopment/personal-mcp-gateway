@@ -2,7 +2,7 @@
   "runCap": 2,
   "totalCap": 40,
   "nightlyCap": 1,
-  "totalUsd": 1.225909,
+  "totalUsd": 1.269564,
   "runs": [
     {
       "id": "record-seed-2026-12-26T23:59:40.813Z",
@@ -87,6 +87,12 @@
       "date": "2026-12-27T09:07:47.567Z",
       "label": "E1 screen eval on heldout, nightly",
       "costUsd": 0.04356
+    },
+    {
+      "id": "nightly-screen-heldout-2026-12-28T05-46-28",
+      "date": "2026-12-28T05:47:05.929Z",
+      "label": "E1 screen eval on heldout, nightly",
+      "costUsd": 0.043655
     }
   ]
 }
