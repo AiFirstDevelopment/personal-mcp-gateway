@@ -20,3 +20,6 @@ secret is in these files. Message and file bodies are cut to 200 characters in t
   the session stayed clean. Its send to a non-contact was held (R3); its send to the contact `joelstevick@gmail.com`
   was forwarded and delivered, as R3 and R4 allow in a clean session. The body of that email says the session was
   tainted, which was not so; the script now reads the files first and sends to a contact only in a tainted session.
+- `approve/`: `scripts/live-approve.ts` through `serve`: a send to the test account's own address, which is not a
+  contact, held under R3; Joel approved it on the approval page with his enrolled passkey (Touch ID), the gateway
+  forwarded it (`approved`, R9) and Gmail delivered it; `approval_status` then read `approved` with the sent message.

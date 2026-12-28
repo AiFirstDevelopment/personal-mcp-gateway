@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-28",
+  "account": "joelstevicktests@gmail.com",
+  "calls": [
+    {
+      "tool": "gmail_send",
+      "arguments": {
+        "to": [
+          "joelstevicktests@gmail.com"
+        ],
+        "subject": "Gateway live approval",
+        "body": "A send held under R3 and released by a passkey approval on the approval page."
+      },
+      "text": "Held for approval (R3): recipients outside your contacts: joelstevicktests@gmail.com. Approval id: 3966705e261e3111. The user approves or denies it with a passkey at http://localhost:8788. Call approval_status with this id to read the result.",
+      "at": "2026-12-28T13:00:55.998Z"
+    },
+    {
+      "tool": "approval_status",
+      "arguments": {
+        "id": "3966705e261e3111"
+      },
+      "text": "{\"id\":\"3966705e261e3111\",\"tool\":\"gmail_send\",\"status\":\"approved\",\"result\":{\"id\":\"1a2bcbe4cc1c9688\",\"threadId\":\"1a2bcbe4cc1c9688\",\"labelIds\":[\"UNREAD\",\"SENT\",\"INBOX\"]}}",
+      "at": "2026-12-28T13:02:01.032Z"
+    }
+  ]
+}
