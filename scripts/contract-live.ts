@@ -30,7 +30,8 @@ try {
       return getJson(url, await tokens.token())
     },
     (path) => getJson(`${fakeBase}${path}`, 'fake-token'),
-    { messageId: 'm1', eventId: 'e1' },
+    // e3 is the fake's event the user organized, the same kind as the test account's seed event (K1).
+    { messageId: 'm1', eventId: 'e3', calendarId: 'family' },
   )
   let failed = 0
   for (const r of results) {

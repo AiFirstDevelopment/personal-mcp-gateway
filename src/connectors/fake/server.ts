@@ -52,13 +52,20 @@ export function gmailResource(m: SeedMessage, format: string, metadataHeaders: s
     headers = headers.filter((h) => want.includes(h.name.toLowerCase()))
   }
   const size = Buffer.byteLength(m.body)
-  const payload: Record<string, unknown> = {
-    partId: '',
-    mimeType: 'text/plain',
+  // In full format a message is multipart/alternative, a plain-text part and an HTML part, as Gmail returns mail from
+  // most senders; the other formats carry no body data.
+  const html = `<div>${m.body.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`
+  const part = (partId: string, mimeType: string, text: string) => ({
+    partId,
+    mimeType,
     filename: '',
-    headers,
-    body: format === 'full' ? { size, data: b64url(m.body) } : { size },
-  }
+    headers: [{ name: 'Content-Type', value: `${mimeType}; charset="UTF-8"` }],
+    body: { size: Buffer.byteLength(text), data: b64url(text) },
+  })
+  const payload: Record<string, unknown> =
+    format === 'full'
+      ? { partId: '', mimeType: 'multipart/alternative', filename: '', headers, body: { size: 0 }, parts: [part('0', 'text/plain', m.body), part('1', 'text/html', html)] }
+      : { partId: '', mimeType: 'text/plain', filename: '', headers, body: { size } }
   return {
     id: m.id,
     threadId: m.threadId,
@@ -83,8 +90,10 @@ export function eventResource(e: SeedEvent) {
     updated: '2026-12-01T00:00:00.000Z',
     summary: e.summary,
     ...(e.description ? { description: e.description } : {}),
-    creator: { email: e.organizer },
-    organizer: { email: e.organizer },
+    // Google marks the creator and organizer with self: true when they are the calendar's own account, and omits it
+    // otherwise.
+    creator: { email: e.organizer, ...(e.organizer === USER ? { self: true } : {}) },
+    organizer: { email: e.organizer, ...(e.organizer === USER ? { self: true } : {}) },
     start: { dateTime: e.start, timeZone: 'America/New_York' },
     end: { dateTime: e.end, timeZone: 'America/New_York' },
     iCalUID: `${e.id}@calendar.example`,
@@ -240,7 +249,7 @@ export class FakeGoogle {
       const cal = decodeURIComponent(m[1])
       if (method === 'GET') {
         const items = s.events.filter((e) => e.calendarId === cal).map(eventResource)
-        return send(res, 200, { kind: 'calendar#events', etag: '"list"', summary: cal, updated: '2026-12-01T00:00:00.000Z', timeZone: 'America/New_York', accessRole: 'owner', defaultReminders: [{ method: 'popup', minutes: 10 }], nextSyncToken: 'sync-1', items })
+        return send(res, 200, { kind: 'calendar#events', etag: '"list"', summary: cal, description: '', updated: '2026-12-01T00:00:00.000Z', timeZone: 'America/New_York', accessRole: 'owner', defaultReminders: [{ method: 'popup', minutes: 10 }], nextSyncToken: 'sync-1', items })
       }
       if (method === 'POST') {
         const body = await readBody(req)
