@@ -1,7 +1,7 @@
 {
   "probe": "gmail messages.get",
   "source": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages#Message",
-  "origin": "doc-derived: written from the resource reference at source; the fields the live contract run 52282987980 found missing were added in that run's shape, with no value from the test account",
+  "origin": "doc-derived: written from the resource reference at source; the fields the live contract run 52282987980 found missing were added in that run's shape (and calendar-events-get's creator and organizer made the account's own, as the run's event was), with no value from the test account",
   "response": {
     "id": "18c2f3a9b7d4e001",
     "threadId": "18c2f3a9b7d4e001",
@@ -41,7 +41,7 @@
             }
           ],
           "body": {
-            "size": 18,
+            "size": 17,
             "data": "SGVyZSBpcyB0aGUgZHJhZnQ"
           }
         },
@@ -56,7 +56,7 @@
             }
           ],
           "body": {
-            "size": 29,
+            "size": 24,
             "data": "PHA-SGVyZSBpcyB0aGUgZHJhZnQ8L3A-"
           }
         }

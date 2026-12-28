@@ -12,7 +12,7 @@ let fake: FakeGoogle
 let base: string
 const fakeGet = async (path: string) => (await fetch(`${base}${path}`, { headers: { Authorization: 'Bearer fake-token' } })).json()
 // The fake's event probe reads e3, an event the user organized, as the test account's seed event is (K1).
-const ids = { messageId: 'm1', eventId: 'e3', calendarId: 'family' }
+const ids = { messageId: 'm1', plainMessageId: 'm2', eventId: 'e3', calendarId: 'family' }
 
 describe('K1: the fake servers against the real APIs', () => {
   beforeAll(async () => {
@@ -46,6 +46,27 @@ describe('K1: the fake servers against the real APIs', () => {
     expect('self' in theirs.creator).toBe(false)
   })
 
+  it('K1: a single-part real message is compared with a single-part fake message, and only an event the account organized is probed', async () => {
+    const plain = (await fakeGet(PROBES[1].path({ ...ids, messageId: ids.plainMessageId }))) as { payload: { mimeType: string; parts?: unknown; body: { data?: string } } }
+    expect(plain.payload.mimeType).toBe('text/plain')
+    expect(plain.payload.parts).toBeUndefined()
+    expect(typeof plain.payload.body.data).toBe('string')
+    const seen: string[] = []
+    const real = async (path: string) => {
+      seen.push(path)
+      if (path.includes('/messages?')) return { messages: [{ id: 'r1', threadId: 'r1' }] }
+      if (path.includes('/messages/r1')) return { id: 'r1', threadId: 'r1', payload: { partId: '', mimeType: 'text/plain', filename: '', headers: [], body: { size: 2, data: 'aGk' } } }
+      if (path.includes('/events?')) return { items: [{ id: 'theirs', organizer: { email: 'a@example.com' } }, { id: 'mine', organizer: { email: 'me@example.com', self: true } }] }
+      if (path.includes('/events/')) return { id: 'mine', organizer: { email: 'me@example.com', self: true } }
+      return { files: [] }
+    }
+    const results = await runContract(real, fakeGet, ids)
+    expect(results.find((r) => r.probe === 'gmail messages.get')!.missing).toEqual([])
+    expect(seen.some((p) => p.endsWith('/events/mine'))).toBe(true)
+    const none = async (path: string) => (path.includes('/events?') ? { items: [{ id: 'theirs', organizer: { email: 'a@example.com' } }] } : real(path))
+    await expect(runContract(none, fakeGet, ids)).rejects.toThrow('one event it organized')
+  })
+
   it('K1: a field the fake lacks fails the contract', async () => {
     const r = reference('calendar-events-get-conference.json')
     const missing = missingFields(r.response, await fakeGet(PROBES[3].path(ids)))
@@ -55,7 +76,7 @@ describe('K1: the fake servers against the real APIs', () => {
   it('K1: the contract run fails when a real response carries a field the fake lacks, and passes when it does not', async () => {
     const byProbe = new Map(readdirSync(REF).filter((f) => !f.includes('conference')).map((f) => [reference(f).probe, reference(f).response]))
     const realFrom = (extra: Record<string, unknown>) => async (path: string) => {
-      const probe = PROBES.find((p) => p.path({ messageId: '18c2f3a9b7d4e001', eventId: 'abc123', calendarId: 'primary' }) === path)
+      const probe = PROBES.find((p) => p.path({ messageId: '18c2f3a9b7d4e001', plainMessageId: '', eventId: 'abc123', calendarId: 'primary' }) === path)
       const body = structuredClone(byProbe.get(probe!.name)) as Record<string, unknown>
       if (probe!.name === 'calendar events.list') body.items = [byProbe.get('calendar events.get')]
       return probe!.name === 'calendar events.get' ? { ...body, ...extra } : body
