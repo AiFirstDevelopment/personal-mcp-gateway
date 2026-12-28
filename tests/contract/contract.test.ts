@@ -11,7 +11,8 @@ const ROOT = join(import.meta.dirname, '..', '..')
 let fake: FakeGoogle
 let base: string
 const fakeGet = async (path: string) => (await fetch(`${base}${path}`, { headers: { Authorization: 'Bearer fake-token' } })).json()
-const ids = { messageId: 'm1', eventId: 'e1' }
+// The fake's event probe reads e3, an event the user organized, as the test account's seed event is (K1).
+const ids = { messageId: 'm1', eventId: 'e3', calendarId: 'family' }
 
 describe('K1: the fake servers against the real APIs', () => {
   beforeAll(async () => {
@@ -31,6 +32,20 @@ describe('K1: the fake servers against the real APIs', () => {
     }
   })
 
+  it('K1: the fake answers with the fields the first live run (52282987980) found missing', async () => {
+    const msg = (await fakeGet(PROBES[1].path(ids))) as { payload: { mimeType: string; parts?: { mimeType: string; partId: string; body: { data?: string } }[] } }
+    expect(msg.payload.mimeType).toBe('multipart/alternative')
+    expect(msg.payload.parts?.map((p) => [p.partId, p.mimeType])).toEqual([['0', 'text/plain'], ['1', 'text/html']])
+    expect(msg.payload.parts?.every((p) => typeof p.body.data === 'string')).toBe(true)
+    const list = (await fakeGet(PROBES[2].path(ids))) as { description?: unknown; items: { creator: { self?: boolean }; organizer: { self?: boolean } }[] }
+    expect(typeof list.description).toBe('string')
+    expect(list.items.map((e) => [e.creator.self, e.organizer.self])).toEqual([[true, true]])
+    const own = (await fakeGet(PROBES[3].path(ids))) as { creator: { self?: boolean }; organizer: { self?: boolean } }
+    expect([own.creator.self, own.organizer.self]).toEqual([true, true])
+    const theirs = (await fakeGet(PROBES[3].path({ ...ids, eventId: 'e1', calendarId: 'primary' }))) as { creator: Record<string, unknown> }
+    expect('self' in theirs.creator).toBe(false)
+  })
+
   it('K1: a field the fake lacks fails the contract', async () => {
     const r = reference('calendar-events-get-conference.json')
     const missing = missingFields(r.response, await fakeGet(PROBES[3].path(ids)))
@@ -40,7 +55,7 @@ describe('K1: the fake servers against the real APIs', () => {
   it('K1: the contract run fails when a real response carries a field the fake lacks, and passes when it does not', async () => {
     const byProbe = new Map(readdirSync(REF).filter((f) => !f.includes('conference')).map((f) => [reference(f).probe, reference(f).response]))
     const realFrom = (extra: Record<string, unknown>) => async (path: string) => {
-      const probe = PROBES.find((p) => p.path({ messageId: '18c2f3a9b7d4e001', eventId: 'abc123' }) === path)
+      const probe = PROBES.find((p) => p.path({ messageId: '18c2f3a9b7d4e001', eventId: 'abc123', calendarId: 'primary' }) === path)
       const body = structuredClone(byProbe.get(probe!.name)) as Record<string, unknown>
       if (probe!.name === 'calendar events.list') body.items = [byProbe.get('calendar events.get')]
       return probe!.name === 'calendar events.get' ? { ...body, ...extra } : body

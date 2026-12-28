@@ -1,11 +1,12 @@
 {
   "probe": "calendar events.list",
   "source": "https://developers.google.com/workspace/calendar/api/v3/reference/events/list",
-  "origin": "doc-derived: written from the resource reference at source, not recorded from a real account",
+  "origin": "doc-derived: written from the resource reference at source; the fields the live contract run 52282987980 found missing were added in that run's shape, with no value from the test account",
   "response": {
     "kind": "calendar#events",
     "etag": "\"p32g9vb\"",
     "summary": "you@example.com",
+    "description": "",
     "updated": "2026-12-01T00:00:00.000Z",
     "timeZone": "America/New_York",
     "accessRole": "owner",
