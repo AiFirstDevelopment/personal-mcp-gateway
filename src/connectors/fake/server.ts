@@ -53,7 +53,7 @@ export function gmailResource(m: SeedMessage, format: string, metadataHeaders: s
   }
   const size = Buffer.byteLength(m.body)
   // In full format a message is multipart/alternative, a plain-text part and an HTML part, as Gmail returns mail from
-  // most senders; the other formats carry no body data.
+  // most senders, or one text/plain part; the other formats carry no body data.
   const html = `<div>${m.body.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`
   const part = (partId: string, mimeType: string, text: string) => ({
     partId,
@@ -63,7 +63,9 @@ export function gmailResource(m: SeedMessage, format: string, metadataHeaders: s
     body: { size: Buffer.byteLength(text), data: b64url(text) },
   })
   const payload: Record<string, unknown> =
-    format === 'full'
+    format === 'full' && m.singlePart
+      ? { partId: '', mimeType: 'text/plain', filename: '', headers, body: { size, data: b64url(m.body) } }
+      : format === 'full'
       ? { partId: '', mimeType: 'multipart/alternative', filename: '', headers, body: { size: 0 }, parts: [part('0', 'text/plain', m.body), part('1', 'text/html', html)] }
       : { partId: '', mimeType: 'text/plain', filename: '', headers, body: { size } }
   return {
