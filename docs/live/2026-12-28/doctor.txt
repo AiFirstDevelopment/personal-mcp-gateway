@@ -1,0 +1,2 @@
+No MCP client reaches Gmail, Calendar or Drive directly. Only the gateway holds Google access.
+exit 0

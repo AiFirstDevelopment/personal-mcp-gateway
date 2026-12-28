@@ -1,0 +1,175 @@
+{
+  "date": "2026-12-28",
+  "account": "joelstevicktests@gmail.com",
+  "tools": [
+    "gmail_search",
+    "gmail_read",
+    "gmail_send",
+    "gmail_reply",
+    "gmail_forward",
+    "gmail_trash",
+    "gmail_move",
+    "calendar_list_events",
+    "calendar_create_event",
+    "calendar_respond",
+    "calendar_delete_event",
+    "drive_search",
+    "drive_read",
+    "drive_share",
+    "drive_move",
+    "drive_trash",
+    "approval_status"
+  ],
+  "calls": [
+    {
+      "tool": "gmail_search",
+      "arguments": {
+        "query": "in:inbox"
+      },
+      "isError": false,
+      "result": {
+        "messages": [
+          {
+            "id": "1a2bc4d78bd310a0",
+            "threadId": "1a2bc4d78bd310a0",
+            "from": "Google <no-reply@accounts.google.com>",
+            "subject": "Security alert",
+            "snippet": "A selfie video was added to your account joelstevicktests@gmail.com If you didn&#39;t add a selfie for sign-in, someone might be using your account. Check and secure your account now. Check activity"
+          },
+          {
+            "id": "1a2bc4c1f6194685",
+            "threadId": "1a2bc4c1f6194685",
+            "from": "Google <no-reply@google.com>",
+            "subject": "✅ Finish setting up your Mac OS with Google",
+            "snippet": "Finish your setup ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ … [201 characters]"
+          },
+          {
+            "id": "1a2bc4b398d83fd1",
+            "threadId": "1a2bc4b398d83fd1",
+            "from": "Google <no-reply@accounts.google.com>",
+            "subject": "You’ve sent joelstevick@gmail.com a recovery contact request",
+            "snippet": "You&#39;ve sent joelstevick@gmail.com a recovery contact request joelstevicktests@gmail.com You&#39;ve asked joelstevick@gmail.com to be your recovery contact, so they can help you sign in if you get"
+          }
+        ]
+      },
+      "ms": 4305
+    },
+    {
+      "tool": "gmail_read",
+      "arguments": {
+        "id": "1a2bc4c1f6194685"
+      },
+      "isError": false,
+      "result": {
+        "message": {
+          "id": "1a2bc4c1f6194685",
+          "threadId": "1a2bc4c1f6194685",
+          "from": "Google <no-reply@google.com>",
+          "to": [
+            "joelstevicktests@gmail.com"
+          ],
+          "cc": [],
+          "subject": "✅ Finish setting up your Mac OS with Google",
+          "date": "Mon, 28 Dec 2026 02:57:14 -0800",
+          "labelIds": [
+            "UNREAD",
+            "CATEGORY_UPDATES",
+            "INBOX"
+          ],
+          "snippet": "Finish your setup ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ ‌ … [201 characters]",
+          "body": "You're almost done setting Google up on your Mac OS\r\n\r\n\r\nTake a minute to set up Google apps & settings on your new device\r\n\r\nFinish setup  \r\n<https://c.gle/AOA7T2XgEFd-fUYOc3TDz-0OcIW9lbrslVc86yrRIKT… [1400 characters]"
+        }
+      },
+      "ms": 763
+    },
+    {
+      "tool": "calendar_list_events",
+      "arguments": {
+        "calendarId": "primary"
+      },
+      "isError": false,
+      "result": {
+        "events": [
+          {
+            "id": "rpevibbsqn0njos1r09mkbvrak",
+            "summary": "Contract test seed",
+            "start": "2027-01-05T15:00:00Z",
+            "end": "2027-01-05T15:30:00Z",
+            "organizer": "joelstevicktests@gmail.com",
+            "attendees": []
+          }
+        ]
+      },
+      "ms": 346
+    },
+    {
+      "tool": "calendar_list_events",
+      "arguments": {
+        "calendarId": "work"
+      },
+      "isError": true,
+      "result": "Blocked (R8): calendar work is not configured.",
+      "ms": 0
+    },
+    {
+      "tool": "drive_search",
+      "arguments": {
+        "query": "offsite"
+      },
+      "isError": false,
+      "result": {
+        "files": [
+          {
+            "id": "1l6L5EjfXzJI1eFxJWVko-IcLYLOg3L51",
+            "name": "Offsite venue notes",
+            "mimeType": "text/plain",
+            "parents": [
+              "1qU0b17202Rcp-lFSlAnTZW8kLWIma0m0"
+            ]
+          },
+          {
+            "id": "1e3j8WfDp9Savia96SIohSzoaYniICtZ4",
+            "name": "Offsite agenda",
+            "mimeType": "text/plain",
+            "parents": [
+              "1qU0b17202Rcp-lFSlAnTZW8kLWIma0m0"
+            ]
+          }
+        ]
+      },
+      "ms": 1692
+    },
+    {
+      "tool": "gmail_send",
+      "arguments": {
+        "to": [
+          "joelstevick+gateway@gmail.com"
+        ],
+        "subject": "Gateway live run",
+        "body": "A send to an address that is not a contact."
+      },
+      "isError": false,
+      "result": "Held for approval (R3): recipients outside your contacts: joelstevick+gateway@gmail.com. Approval id: f19f71c6a5b5be90. The user approves or denies it with a passkey at http://localhost:8788. Call app… [245 characters]",
+      "ms": 1
+    },
+    {
+      "tool": "gmail_send",
+      "arguments": {
+        "to": [
+          "joelstevick@gmail.com"
+        ],
+        "subject": "Gateway live run",
+        "body": "A send to a contact, after the session was tainted."
+      },
+      "isError": false,
+      "result": {
+        "id": "1a2bc6520add3e2a",
+        "threadId": "1a2bc6520add3e2a",
+        "labelIds": [
+          "SENT"
+        ]
+      },
+      "ms": 221
+    }
+  ]
+}
